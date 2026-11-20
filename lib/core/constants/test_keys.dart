@@ -65,6 +65,16 @@ class TestKeys {
   static const String homeDashboardSubTitle2 = 'homeDashboardSubTitle2';
   static const String homeDashboardSubTitle3 = 'homeDashboardSubTitle3';
   static const String homeDashboardSubTitle4 = 'homeDashboardSubTitle4';
+  static const String homeDashboardTitle5 = 'homeDashboardTitle5';
+  static const String homeDashboardTitle6 = 'homeDashboardTitle6';
+  static const String homeDashboardTitle7 = 'homeDashboardTitle7';
+  static const String homeDashboardSubTitle5 = 'homeDashboardSubTitle5';
+  static const String homeDashboardSubTitle6 = 'homeDashboardSubTitle6';
+  static const String homeDashboardSubTitle7 = 'homeDashboardSubTitle7';
+  static const String homeRecentActivity = 'homeRecentActivity';
+  static const String recentActivityEmpty = 'recentActivityEmpty';
+  static const String recentActivityItem = 'recentActivityItem';
+  static const String recentActivityDuration = 'recentActivityDuration';
   static const String homeQuickActions = 'homeQuickActions';
   static const String approveRating = 'approveRating';
   static const String verifyUsers = 'verifyUsers';

@@ -12,6 +12,18 @@ class ApiParamConstants {
   static const String totalActiveJobs = 'totalActiveJobs';
   static const String totalApplications = 'totalApplications';
   static const String totalReviews = 'totalReviews';
+
+  /// NOT seen in the `Dashboard/stats` response yet — assumed names. A
+  /// missing key shows 0 instead of failing the dashboard.
+  static const String totalClosedJobs = 'totalClosedJobs';
+  static const String totalApprovedApplications = 'totalApprovedApplications';
+
+  // ---------- Recent activity (GET Dashboard/GetRecent) ----------
+  // Item shape unknown (sample `data` was []) — these are the keys tried.
+  static const String message = 'message';
+  static const String title = 'title';
+  static const String description = 'description';
+  static const String date = 'date';
   //id
   static const String id = 'id';
   static const String comment = 'comment';

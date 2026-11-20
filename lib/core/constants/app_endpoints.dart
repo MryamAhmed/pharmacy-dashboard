@@ -1,6 +1,9 @@
 class AppEndPoints {
   static const String login = '/Auth/login';
   static const String homeSummary = '/Dashboard/stats';
+
+  /// Home tab "Recent Activity" list.
+  static const String recentActivities = '/Dashboard/GetRecent';
   static const String reviews = '/Dashboard/reviews';
   static const String pharmacies = '/Dashboard/pharmacies';
 

@@ -33,10 +33,10 @@ class _HomeShellScreenState extends State<HomeShellScreen> {
   late final List<Widget> _tabs = [
     const HomeTabScreen(key: Key(TestKeys.homeTabPage)),
     const PharmacyManagementScreen(key: Key(TestKeys.pharmacyManagementPage)),
-    // 3rd position, matching the design's nav order (home, pharmacy, users,
-    // rate) — keep in sync with HomeBottomNavBar's item order.
-    const DoctorsScreen(key: Key(TestKeys.doctorsPage)),
     const RateScreen(key: Key(TestKeys.ratePage)),
+    // Users (profile) tab is 4th — keep in sync with HomeBottomNavBar's
+    // item order.
+    const DoctorsScreen(key: Key(TestKeys.doctorsPage)),
   ];
 
   void _onTabTapped(int index) => setState(() => _currentIndex = index);

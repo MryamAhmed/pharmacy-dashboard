@@ -200,5 +200,8 @@
   "doctorDeleteButton": "Delete",
   "doctorDetailsAboutTab": "About",
   "doctorDetailsRatingTab": "Rating",
-  "doctorRatingsEmpty": "No ratings yet"
+  "doctorRatingsEmpty": "No ratings yet",
+  "homeDashboardClosedJobsSubtitle": "Closed Jobs",
+  "homeDashboardApprovedApplicationsSubtitle": "Approved Applications",
+  "recentActivityEmpty": "No recent activity"
 }

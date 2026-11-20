@@ -99,3 +99,12 @@ Rate tab strings: `ratePendingTitle` (app-bar title — distinct from `rateTitle
 
 ## Testing
 No automated tests exist for this module's Rate/Home cubits or screens today (removed by explicit request during the Rate tab's build-out). The shared filter-tab row Rate now wraps is covered by `test/shared/presentation/widgets/app_filter_tabs_widget_test.dart` (5 chips with counts, 4 label-only chips, tap callback).
+
+## Home tab: counters and Recent Activity (update)
+- **Tab order:** Home, Pharmacy, Rate, **Users** (4th). `HomeShellScreen._tabs` and the `HomeBottomNavBar` items must stay in the same order.
+- **Counters** (`HomeDashboardItemsWidget`, two per row): Users, Active Jobs, Pharmacies, Applications, then three new cards that reuse colors 1–3 (primary, item2, item3): **Active Jobs** (`totalActiveJobs` again), **Closed Jobs** (`totalClosedJobs`) and **Approved Applications** (`totalApprovedApplications`).
+  - `totalClosedJobs` and `totalApprovedApplications` were not in the `Dashboard/stats` response seen so far, so those key names are assumptions.
+  - `DataHomeSummaryModel._count` turns any number into an int, and a missing or non-numeric value into 0. Before this, a missing key threw and failed the whole dashboard. `HomeSummaryEntity` fields now default to 0.
+- **Recent Activity:** `GET Dashboard/GetRecent` (`AppEndPoints.recentActivities`) → `HomeRemoteDataSource.getRecentActivities` (`callApiList`) → `HomeRepository` → `GetRecentActivitiesUseCase` → `HomeTabCubit`. The summary and activities requests start together. A failed activities request leaves the section empty and doesn't set the screen error. `{success: true, data: []}` ("No activities found") is a valid empty result, and the widget shows `l10n.recentActivityEmpty`.
+  - `RecentActivityModel`: the item shape is unknown (the sample was empty). The text comes from the first non-empty of `message` / `title` / `description`, and the time from `createdAt` / `date`, shown with `timeAgo`. Icons: `recent_activity_new_icon.png` (NEW badge) when `RecentActivityEntity.isRegistration` (the text contains "register"), else `recent_activity_pharmacy_icon.png`. Both are 24.spMin, as in the Figma. The API has no activity type yet, so the text decides.
+- **Quick Actions** section is shown again (static buttons, no actions wired). The screen body is now a `SingleChildScrollView`.
