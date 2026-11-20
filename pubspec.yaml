@@ -56,6 +56,9 @@ dependencies:
   url_launcher: ^6.3.1
   url_strategy: ^0.3.0
 
+  # In-app PDF preview (pharmacy documents)
+  pdfx: ^2.11.0
+
 dev_dependencies:
   bloc_test: ^10.0.0
   build_runner: ^2.13.1
@@ -88,6 +91,9 @@ flutter:
     - assets/images/
     - assets/images/backgrounds/
     - assets/images/icons/
+    # Placeholder PDF shown by document "View" buttons until the backend
+    # sends real documents.
+    - assets/documents/
 
   fonts:
     - family: DMSans

@@ -14,6 +14,8 @@ import '../../features/home/domain/entities/pharmacy_entity.dart';
 import '../../features/home/presentation/doctors_tab/doctor_details/cubit/doctor_details_cubit.dart';
 import '../../features/home/presentation/doctors_tab/doctor_details/screens/doctor_details_screen.dart';
 import '../../features/home/presentation/doctors_tab/doctors/cubit/doctors_cubit.dart';
+import '../../features/home/presentation/pharmacy_management_tab/document_preview/document_preview_args.dart';
+import '../../features/home/presentation/pharmacy_management_tab/document_preview/screens/document_preview_screen.dart';
 import '../../features/home/presentation/home_shell/screens/home_shell_screen.dart';
 import '../../features/home/domain/entities/rate_entity.dart';
 import '../../features/home/presentation/home_tab/cubit/home_tab_cubit.dart';
@@ -103,6 +105,19 @@ final GoRouter appRouter = GoRouter(
           child: const PharmacyDetailsScreen(
             key: Key(TestKeys.pharmacyDetailsPage),
           ),
+        ),
+      ),
+    ),
+    // Opened from PharmacyDetailsCubit.openDocument with the document's
+    // title + PDF source as `extra`. No cubit: the screen only renders.
+    GoRoute(
+      path: AppRoutes.documentPreview,
+      name: AppRouteNames.documentPreview,
+      pageBuilder: (context, state) => appPage(
+        key: state.pageKey,
+        child: DocumentPreviewScreen(
+          key: const Key(TestKeys.documentPreviewPage),
+          args: state.extra! as DocumentPreviewArgs,
         ),
       ),
     ),

@@ -3,7 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../../../../core/constants/app_constants.dart';
 import '../../../../../../core/enums/pharmacy_details_tab.dart';
+import '../../../../../../core/router/app_routes.dart';
+import '../../document_preview/document_preview_args.dart';
 import '../../../../../../shared/domain/entities/app_error.dart';
 import '../../../../domain/entities/pharmacy_entity.dart';
 import '../../../../domain/usecases/unverify_pharmacy_usecase.dart';
@@ -35,6 +38,21 @@ class PharmacyDetailsCubit extends Cubit<PharmacyDetailsState> {
     // equal states after its first emit, so guard explicitly.
     if (tab == state.selectedTab) return;
     emit(state.copyWith(selectedTab: tab));
+  }
+
+  /// A document's "View" button → opens it in the PDF preview screen.
+  ///
+  /// The backend doesn't send PDFs yet, so every document opens the bundled
+  /// dummy PDF. When it does, pass the document's own source (asset path or
+  /// `data:application/pdf;base64,...`) instead of [AppConstants.dummyDocumentPdf].
+  void openDocument(String title) {
+    _goRouter.pushNamed(
+      AppRouteNames.documentPreview,
+      extra: DocumentPreviewArgs(
+        title: title,
+        source: AppConstants.dummyDocumentPdf,
+      ),
+    );
   }
 
   /// Verify button → `Dashboard/verify`. On success pops with `true` so the

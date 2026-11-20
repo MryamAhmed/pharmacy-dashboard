@@ -148,6 +148,8 @@ class TestKeys {
   static const String pharmacyFilterTab = 'pharmacyFilterTab';
   //pharmacy details
   static const String pharmacyDetailsPage = 'pharmacyDetailsPage';
+  static const String documentPreviewPage = 'documentPreviewPage';
+  static const String documentPreviewError = 'documentPreviewError';
   static const String pharmacyDetailsVerifyButton =
       'pharmacyDetailsVerifyButton';
   static const String pharmacyDetailsRejectButton =

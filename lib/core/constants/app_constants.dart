@@ -30,4 +30,8 @@ class AppConstants {
   /// real signed-in user is wired in — a stand-in value, not translatable
   /// copy, so it lives here rather than in `l10n`.
   static const String homePlaceholderUserName = 'Aya';
+
+  /// Placeholder PDF opened by every document "View" button until the
+  /// backend sends real documents.
+  static const String dummyDocumentPdf = 'assets/documents/dummy_document.pdf';
 }

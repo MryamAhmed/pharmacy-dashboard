@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 // Project imports:
+import 'helpers/mocks/mock_cubits.dart';
 import 'package:pharmacy_app/features/splash/presentation/cubit/splash_cubit.dart';
 import 'package:pharmacy_app/features/splash/presentation/screens/splash_screen.dart';
 
@@ -26,7 +27,7 @@ void main() {
         designSize: const Size(402, 883),
         builder: (context, child) => MaterialApp(
           home: BlocProvider(
-            create: (_) => SplashCubit(goRouter),
+            create: (_) => SplashCubit(goRouter, MockGeneralCubit()),
             child: const SplashScreen(key: Key('splash')),
           ),
         ),

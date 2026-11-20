@@ -124,5 +124,14 @@
   "doctorRatingsEmpty": "لا توجد تقييمات بعد",
   "homeDashboardClosedJobsSubtitle": "الوظائف المغلقة",
   "homeDashboardApprovedApplicationsSubtitle": "الطلبات المقبولة",
-  "recentActivityEmpty": "لا يوجد نشاط حديث"
+  "recentActivityEmpty": "لا يوجد نشاط حديث",
+  "pharmacyDetailsPharmacyLicense": "ترخيص الصيدلية (PDF)",
+  "pharmacyDetailsOwnerNationalIdDocument": "بطاقة الرقم القومي للمالك (PDF)",
+  "pharmacyDetailsPhoneNumber": "رقم الهاتف",
+  "pharmacyDetailsUniversity": "الجامعة",
+  "pharmacyDetailsFaculty": "الكلية",
+  "pharmacyDetailsSpecification": "التخصص",
+  "pharmacyDetailsDateOfBirth": "تاريخ الميلاد",
+  "pharmacyDetailsGender": "النوع",
+  "documentPreviewError": "تعذر فتح هذا المستند"
 }

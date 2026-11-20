@@ -203,5 +203,14 @@
   "doctorRatingsEmpty": "No ratings yet",
   "homeDashboardClosedJobsSubtitle": "Closed Jobs",
   "homeDashboardApprovedApplicationsSubtitle": "Approved Applications",
-  "recentActivityEmpty": "No recent activity"
+  "recentActivityEmpty": "No recent activity",
+  "pharmacyDetailsPharmacyLicense": "Pharmacy License (PDF)",
+  "pharmacyDetailsOwnerNationalIdDocument": "Owner National ID (PDF)",
+  "pharmacyDetailsPhoneNumber": "Phone number",
+  "pharmacyDetailsUniversity": "University",
+  "pharmacyDetailsFaculty": "Faculty",
+  "pharmacyDetailsSpecification": "Specification",
+  "pharmacyDetailsDateOfBirth": "Date of birth",
+  "pharmacyDetailsGender": "Gender",
+  "documentPreviewError": "Couldn't open this document"
 }

@@ -11,6 +11,7 @@ abstract final class AppRoutes {
   static const String rateDetails = '/rate-details';
   static const String pharmacyDetails = '/pharmacy-details';
   static const String doctorDetails = '/doctor-details';
+  static const String documentPreview = '/document-preview';
 }
 
 abstract final class AppRouteNames {
@@ -22,4 +23,5 @@ abstract final class AppRouteNames {
   static const String rateDetails = 'rateDetails';
   static const String pharmacyDetails = 'pharmacyDetails';
   static const String doctorDetails = 'doctorDetails';
+  static const String documentPreview = 'documentPreview';
 }
