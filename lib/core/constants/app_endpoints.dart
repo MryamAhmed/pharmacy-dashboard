@@ -10,6 +10,12 @@ class AppEndPoints {
   /// Removes a pharmacy's verification (`?pharmacyId=`) → `{ "data": false }`.
   static const String unverifyPharmacy = '/Dashboard/unverify';
 
+  /// Doctors list; each item already holds the doctor's full details.
+  static const String doctors = '/Dashboard/Doctors';
+
+  /// Blocks a doctor (`?doctorId=`) — the Delete button on doctor details.
+  static const String blockDoctor = '/Dashboard/block';
+
   /// DELETE — removes a single review by its id.
   static String deleteReview(String id) => '/Dashboard/review/$id';
 }

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 // Project imports:
 import '../../../../../core/constants/test_keys.dart';
 import '../../../../../shared/presentation/widgets/app_scaffold.dart';
+import '../../doctors_tab/doctors/screens/doctors_screen.dart';
 import '../../home_tab/screens/home_tab_screen.dart';
 import '../../pharmacy_management_tab/pharmcy/screens/pharmacy_management_screen.dart';
 import '../../rate_modules_tab/rate/screens/rate_screen.dart';
@@ -32,6 +33,9 @@ class _HomeShellScreenState extends State<HomeShellScreen> {
   late final List<Widget> _tabs = [
     const HomeTabScreen(key: Key(TestKeys.homeTabPage)),
     const PharmacyManagementScreen(key: Key(TestKeys.pharmacyManagementPage)),
+    // 3rd position, matching the design's nav order (home, pharmacy, users,
+    // rate) — keep in sync with HomeBottomNavBar's item order.
+    const DoctorsScreen(key: Key(TestKeys.doctorsPage)),
     const RateScreen(key: Key(TestKeys.ratePage)),
   ];
 

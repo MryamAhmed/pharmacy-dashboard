@@ -104,5 +104,22 @@
   "pharmacyVerifyButton": "توثيق",
   "pharmacyVerifiedLabel": "موثقة",
   "pharmacyRejectButton": "رفض",
-  "pharmacyDetailsEmptyValue": "-"
+  "pharmacyDetailsEmptyValue": "-",
+  "doctorsTitle": "المستخدمون",
+  "doctorsRegistered": "{count} مسجل",
+  "doctorsEmptyState": "لا يوجد مستخدمون",
+  "doctorDetailsPhone": "الهاتف",
+  "doctorDetailsIdNumber": "رقم الهوية",
+  "doctorDetailsDateOfBirth": "تاريخ الميلاد",
+  "doctorDetailsGender": "النوع",
+  "doctorDetailsNationality": "الجنسية",
+  "doctorDetailsWorkArea": "منطقة العمل",
+  "doctorDetailsLanguages": "اللغات",
+  "doctorDetailsEducation": "التعليم",
+  "doctorDetailsWork": "العمل",
+  "doctorDetailsSkills": "المهارات",
+  "doctorDeleteButton": "حذف",
+  "doctorDetailsAboutTab": "نبذة",
+  "doctorDetailsRatingTab": "التقييمات",
+  "doctorRatingsEmpty": "لا توجد تقييمات بعد"
 }

@@ -72,6 +72,24 @@ class TestKeys {
 
   static const String pharmacyManagementPage = 'pharmacyManagementPage';
   static const String ratePage = 'ratePage';
+
+  // ---------- Users (doctors) tab ----------
+  static const String doctorsPage = 'doctorsPage';
+  static const String doctorsCount = 'doctorsCount';
+  static const String doctorsSearchField = 'doctorsSearchField';
+  static const String doctorsEmptyState = 'doctorsEmptyState';
+  static const String doctorCardItem = 'doctorCardItem';
+  static const String doctorCardName = 'doctorCardName';
+  static const String doctorCardSubtitle = 'doctorCardSubtitle';
+  static const String doctorDetailsPage = 'doctorDetailsPage';
+  static const String doctorDetailsName = 'doctorDetailsName';
+  static const String doctorDetailsCity = 'doctorDetailsCity';
+  static const String doctorDetailsSectionTitle = 'doctorDetailsSectionTitle';
+  static const String doctorDetailsDeleteButton = 'doctorDetailsDeleteButton';
+  static const String doctorDetailsAboutTab = 'doctorDetailsAboutTab';
+  static const String doctorDetailsRatingTab = 'doctorDetailsRatingTab';
+  static const String doctorRatingItem = 'doctorRatingItem';
+  static const String doctorRatingsEmpty = 'doctorRatingsEmpty';
   static const String userManagementPage = 'userManagementPage';
 
   // rate — individual tab screens

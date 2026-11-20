@@ -26,6 +26,29 @@ class ApiParamConstants {
   static const String exp = 'exp';
   static const String revieweeAddress = 'revieweeAddress';
 
+  // ---------- Doctors (GET Dashboard/Doctors, PUT Dashboard/block) ----------
+  static const String doctorId = 'doctorId';
+  static const String doctor = 'doctor';
+  static const String userId = 'userId';
+  static const String nationality = 'nationality';
+  static const String dateOfBirth = 'dateOfBirth';
+  static const String gender = 'gender';
+  static const String idNumber = 'idNumber';
+  static const String phoneNumber = 'phoneNumber';
+  static const String city = 'city';
+  static const String preferredWorkArea = 'preferredWorkArea';
+  static const String status = 'status';
+  static const String languages = 'languages';
+  static const String education = 'education';
+  static const String workExperience = 'workExperience';
+  static const String skills = 'skills';
+  static const String certificates = 'certificates';
+
+  /// Ratings list inside a `Dashboard/Doctors` item. NOT confirmed — the
+  /// sample response had no ratings field; `reviews` is tried as a fallback.
+  static const String doctorRatings = 'ratings';
+  static const String doctorReviews = 'reviews';
+
   // ---------- Pharmacy (GET Dashboard/pharmacies) ----------
   static const String website = 'website';
   static const String pharmacyName = 'pharmacyName';

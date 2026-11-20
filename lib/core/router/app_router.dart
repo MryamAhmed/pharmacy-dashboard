@@ -9,7 +9,11 @@ import 'package:go_router/go_router.dart';
 // Project imports:
 import '../../features/auth/presentation/login/cubit/login_cubit.dart';
 import '../../features/auth/presentation/login/screens/login_screen.dart';
+import '../../features/home/domain/entities/doctor_entity.dart';
 import '../../features/home/domain/entities/pharmacy_entity.dart';
+import '../../features/home/presentation/doctors_tab/doctor_details/cubit/doctor_details_cubit.dart';
+import '../../features/home/presentation/doctors_tab/doctor_details/screens/doctor_details_screen.dart';
+import '../../features/home/presentation/doctors_tab/doctors/cubit/doctors_cubit.dart';
 import '../../features/home/presentation/home_shell/screens/home_shell_screen.dart';
 import '../../features/home/domain/entities/rate_entity.dart';
 import '../../features/home/presentation/home_tab/cubit/home_tab_cubit.dart';
@@ -66,6 +70,7 @@ final GoRouter appRouter = GoRouter(
             BlocProvider(create: (_) => getIt.get<HomeTabCubit>()),
             BlocProvider(create: (_) => getIt.get<RateCubit>()),
             BlocProvider(create: (_) => getIt.get<PharmacyCubit>()),
+            BlocProvider(create: (_) => getIt.get<DoctorsCubit>()),
           ],
           child: const HomeShellScreen(key: Key(TestKeys.homeShellScaffold)),
         ),
@@ -98,6 +103,21 @@ final GoRouter appRouter = GoRouter(
           child: const PharmacyDetailsScreen(
             key: Key(TestKeys.pharmacyDetailsPage),
           ),
+        ),
+      ),
+    ),
+    // Opened from DoctorsCubit.openDoctorDetails with the tapped
+    // DoctorEntity as `extra`; returns `true` after the doctor is blocked.
+    GoRoute(
+      path: AppRoutes.doctorDetails,
+      name: AppRouteNames.doctorDetails,
+      pageBuilder: (context, state) => appPage(
+        key: state.pageKey,
+        child: BlocProvider(
+          create: (_) => getIt.get<DoctorDetailsCubit>(
+            param1: state.extra! as DoctorEntity,
+          ),
+          child: const DoctorDetailsScreen(key: Key(TestKeys.doctorDetailsPage)),
         ),
       ),
     ),

@@ -175,5 +175,30 @@
   "pharmacyVerifyButton": "Verify",
   "pharmacyVerifiedLabel": "Verified",
   "pharmacyRejectButton": "Reject",
-  "pharmacyDetailsEmptyValue": "-"
+  "pharmacyDetailsEmptyValue": "-",
+  "doctorsTitle": "Users",
+  "doctorsRegistered": "{count} registered",
+  "@doctorsRegistered": {
+    "description": "Users tab subtitle — {count} is how many doctors the API returned",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "doctorsEmptyState": "No users found",
+  "doctorDetailsPhone": "Phone",
+  "doctorDetailsIdNumber": "ID Number",
+  "doctorDetailsDateOfBirth": "Date of Birth",
+  "doctorDetailsGender": "Gender",
+  "doctorDetailsNationality": "Nationality",
+  "doctorDetailsWorkArea": "Work Area",
+  "doctorDetailsLanguages": "Languages",
+  "doctorDetailsEducation": "Education",
+  "doctorDetailsWork": "Work",
+  "doctorDetailsSkills": "Skills",
+  "doctorDeleteButton": "Delete",
+  "doctorDetailsAboutTab": "About",
+  "doctorDetailsRatingTab": "Rating",
+  "doctorRatingsEmpty": "No ratings yet"
 }
