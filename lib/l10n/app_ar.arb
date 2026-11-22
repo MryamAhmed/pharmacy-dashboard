@@ -133,5 +133,7 @@
   "pharmacyDetailsSpecification": "التخصص",
   "pharmacyDetailsDateOfBirth": "تاريخ الميلاد",
   "pharmacyDetailsGender": "النوع",
-  "documentPreviewError": "تعذر فتح هذا المستند"
+  "documentPreviewError": "تعذر فتح هذا المستند",
+  "pharmaciesRegistered": "{count} مسجلة",
+  "pharmacyEmptyState": "لا توجد صيدليات"
 }

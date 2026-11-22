@@ -212,5 +212,15 @@
   "pharmacyDetailsSpecification": "Specification",
   "pharmacyDetailsDateOfBirth": "Date of birth",
   "pharmacyDetailsGender": "Gender",
-  "documentPreviewError": "Couldn't open this document"
+  "documentPreviewError": "Couldn't open this document",
+  "pharmaciesRegistered": "{count} registered",
+  "@pharmaciesRegistered": {
+    "description": "Pharmacy tab subtitle — {count} is how many pharmacies the API returned",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pharmacyEmptyState": "No pharmacies found"
 }

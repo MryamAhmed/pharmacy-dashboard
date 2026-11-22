@@ -48,6 +48,29 @@ class PharmacyEntity {
   bool get isVerified =>
       status?.toLowerCase() == PharmacyStatus.verified.name;
 
+  /// The tax card file (`taxCard`), or null when the API sent nothing
+  /// usable. Seen so far: a base64 `data:image/png;...` URI, but also junk
+  /// like a 7-character string for test data.
+  String? get taxCardDocument => _usableDocument(taxCard);
+
+  /// The owner's national-ID file, or null when there isn't one. It reads
+  /// `ownerNationalId`, which has only been seen as `null`; if the backend
+  /// keeps a plain ID *number* there, this stays null (not a file).
+  String? get nationalIdDocument => _usableDocument(ownerNationalId);
+
+  // NOTE: the pharmacies response has NO pharmacy-license field yet, so
+  // there is no `licenseDocument`; the license row's View button is
+  // disabled.
+
+  /// A value is a usable document only when it is an inline `data:` URI or
+  /// an http(s) link. Anything else (plain text, an ID number) is ignored,
+  /// so the preview screen is never handed something it can't open.
+  static String? _usableDocument(String? value) {
+    if (value == null) return null;
+    final isFile = value.startsWith('data:') || value.startsWith('http');
+    return isFile ? value : null;
+  }
+
   /// Readable output in logs (BlocObserver printed `Instance of
   /// 'PharmacyEntity'`). Images are reduced to their length — they can be
   /// huge base64 strings.

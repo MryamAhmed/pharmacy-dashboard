@@ -26,6 +26,8 @@ class OwnerInformationSectionWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final cubit = context.read<PharmacyDetailsCubit>();
+    // Null when the backend sent no usable file → disabled View button.
+    final nationalId = pharmacy.nationalIdDocument;
     final empty = l10n.pharmacyDetailsEmptyValue;
     // Treat null and "" the same so the row shows "-" instead of blank.
     String orEmpty(String? value) =>
@@ -78,14 +80,19 @@ class OwnerInformationSectionWidget extends StatelessWidget {
           textAlign: TextAlign.start,
         ),
         const Gap(AppSpace.s12),
-        // Opens the dummy PDF until the backend sends the real file.
+        // Opens `ownerNationalId` when it holds a file; otherwise the View
+        // button is disabled.
         PharmacyDocumentWidget(
           key: const ValueKey(
             '${TestKeys.pharmacyDetailsDocumentCard}_ownerNationalId',
           ),
           name: l10n.pharmacyDetailsOwnerNationalIdDocument,
-          onViewPressed: () =>
-              cubit.openDocument(l10n.pharmacyDetailsOwnerNationalIdDocument),
+          onViewPressed: nationalId == null
+              ? null
+              : () => cubit.openDocument(
+                  l10n.pharmacyDetailsOwnerNationalIdDocument,
+                  source: nationalId,
+                ),
         ),
       ],
     );

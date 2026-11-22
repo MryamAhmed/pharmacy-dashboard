@@ -91,9 +91,6 @@ flutter:
     - assets/images/
     - assets/images/backgrounds/
     - assets/images/icons/
-    # Placeholder PDF shown by document "View" buttons until the backend
-    # sends real documents.
-    - assets/documents/
 
   fonts:
     - family: DMSans

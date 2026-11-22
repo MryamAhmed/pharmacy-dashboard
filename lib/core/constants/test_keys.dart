@@ -147,6 +147,7 @@ class TestKeys {
   static const String searchBarWidget = 'searchBarWidget';
   static const String pharmacyFilterTab = 'pharmacyFilterTab';
   //pharmacy details
+  static const String pharmacyEmptyState = 'pharmacyEmptyState';
   static const String pharmacyDetailsPage = 'pharmacyDetailsPage';
   static const String documentPreviewPage = 'documentPreviewPage';
   static const String documentPreviewError = 'documentPreviewError';

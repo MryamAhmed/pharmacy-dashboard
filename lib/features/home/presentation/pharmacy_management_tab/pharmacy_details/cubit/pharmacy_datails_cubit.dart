@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../../../../../core/constants/app_constants.dart';
 import '../../../../../../core/enums/pharmacy_details_tab.dart';
 import '../../../../../../core/router/app_routes.dart';
 import '../../document_preview/document_preview_args.dart';
@@ -40,18 +39,16 @@ class PharmacyDetailsCubit extends Cubit<PharmacyDetailsState> {
     emit(state.copyWith(selectedTab: tab));
   }
 
-  /// A document's "View" button → opens it in the PDF preview screen.
+  /// A document's "View" button → opens it in the preview screen.
   ///
-  /// The backend doesn't send PDFs yet, so every document opens the bundled
-  /// dummy PDF. When it does, pass the document's own source (asset path or
-  /// `data:application/pdf;base64,...`) instead of [AppConstants.dummyDocumentPdf].
-  void openDocument(String title) {
+  /// [source] is the document the backend sent for this pharmacy (a base64
+  /// `data:` URI or a link — see `PharmacyEntity.taxCardDocument`). When the
+  /// backend sent none, the row's View button is disabled and this is never
+  /// called.
+  void openDocument(String title, {required String source}) {
     _goRouter.pushNamed(
       AppRouteNames.documentPreview,
-      extra: DocumentPreviewArgs(
-        title: title,
-        source: AppConstants.dummyDocumentPdf,
-      ),
+      extra: DocumentPreviewArgs(title: title, source: source),
     );
   }
 

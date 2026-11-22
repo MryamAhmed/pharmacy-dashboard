@@ -26,6 +26,8 @@ class PharmacyInformationSectionWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final cubit = context.read<PharmacyDetailsCubit>();
+    // Null when the backend sent no usable file → disabled View button.
+    final taxCard = pharmacy.taxCardDocument;
     final empty = l10n.pharmacyDetailsEmptyValue;
     // Treat null and "" the same so the row shows "-" instead of blank.
     String orEmpty(String? value) =>
@@ -67,20 +69,26 @@ class PharmacyInformationSectionWidget extends StatelessWidget {
           textAlign: TextAlign.start,
         ),
         const Gap(AppSpace.s12),
-        // Always listed (as in the design). Each opens the dummy PDF until
-        // the backend sends real files — see PharmacyDetailsCubit.openDocument.
+        // Always listed (as in the design). A row's View button is enabled
+        // only when the backend sent that file; otherwise it is disabled
+        // (`onViewPressed: null`).
         PharmacyDocumentWidget(
           key: const ValueKey('${TestKeys.pharmacyDetailsDocumentCard}_taxCard'),
           name: l10n.pharmacyDetailsTaxCard,
-          onViewPressed: () =>
-              cubit.openDocument(l10n.pharmacyDetailsTaxCard),
+          onViewPressed: taxCard == null
+              ? null
+              : () => cubit.openDocument(
+                  l10n.pharmacyDetailsTaxCard,
+                  source: taxCard,
+                ),
         ),
         const Gap(AppSpace.s8),
+        // The pharmacies response has no license field yet, so this View
+        // button stays disabled until the backend adds one.
         PharmacyDocumentWidget(
           key: const ValueKey('${TestKeys.pharmacyDetailsDocumentCard}_license'),
           name: l10n.pharmacyDetailsPharmacyLicense,
-          onViewPressed: () =>
-              cubit.openDocument(l10n.pharmacyDetailsPharmacyLicense),
+          onViewPressed: null,
         ),
       ],
     );
