@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../../../../core/constants/app_constants.dart';
 import '../../../../../../core/enums/pharmacy_details_tab.dart';
 import '../../../../../../core/router/app_routes.dart';
 import '../../document_preview/document_preview_args.dart';
@@ -52,8 +53,10 @@ class PharmacyDetailsCubit extends Cubit<PharmacyDetailsState> {
     );
   }
 
-  /// Verify button → `Dashboard/verify`. On success pops with `true` so the
-  /// list ([PharmacyCubit.openPharmacyDetails]) refetches.
+  /// Verify button → `Dashboard/verify`. On success the button turns into
+  /// the done mark for [AppConstants.pharmacyVerifyDoneDelay], then the
+  /// screen pops with `true` so the list
+  /// ([PharmacyCubit.openPharmacyDetails]) refetches.
   Future<void> verify() async {
     final id = state.pharmacy.id;
     // TEMP DEBUG: a null id means the tap returns without sending anything.
@@ -64,14 +67,18 @@ class PharmacyDetailsCubit extends Cubit<PharmacyDetailsState> {
     final result = await _verifyPharmacyUseCase(id);
     if (isClosed) return;
 
-    result.fold(
-      (error) {
+    // Awaited so verify() finishes only after the done-mark delay and pop.
+    await result.fold<Future<void>>(
+      (error) async {
         _logFailure('verify', error);
         emit(state.copyWith(isVerifying: false, error: error));
       },
-      (_) {
-        emit(state.copyWith(isVerifying: false));
-        _goRouter.pop(true);
+      (_) async {
+        // Show the done mark first; closing at once would hide it.
+        emit(state.copyWith(isVerifying: false, isVerifyDone: true));
+        await Future<void>.delayed(AppConstants.pharmacyVerifyDoneDelay);
+        // The user may have left with the back button during the delay.
+        if (!isClosed) _goRouter.pop(true);
       },
     );
   }

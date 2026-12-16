@@ -9,6 +9,9 @@ import '../../../../../../shared/presentation/widgets/app_filter_tabs_widget.dar
 import '../cubit/pharmacy_cubit.dart';
 import '../cubit/pharmacy_states.dart';
 
+/// Filter chips of the Pharmacy Management tab (All / Pending / Approved /
+/// Rejected-Blocked). Tapping one narrows the list through
+/// [PharmacyCubit.selectFilter].
 class FiltersTap extends StatelessWidget {
   const FiltersTap({super.key, required this.state});
   final PharmacyState state;
@@ -32,7 +35,8 @@ class FiltersTap extends StatelessWidget {
   String filterTapLabel(BuildContext context, PharmacyFilter filter) =>
       switch (filter) {
         PharmacyFilter.all => context.l10n.rateFilterAll,
-        PharmacyFilter.Pending => context.l10n.rateFilterPending,
-        PharmacyFilter.Suspended => context.l10n.rateFilterSuspended,
+        PharmacyFilter.pending => context.l10n.pharmacyFilterPending,
+        PharmacyFilter.approved => context.l10n.pharmacyFilterApproved,
+        PharmacyFilter.rejected => context.l10n.pharmacyFilterRejected,
       };
 }

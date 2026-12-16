@@ -107,7 +107,7 @@ No automated tests exist for this module's Rate/Home cubits or screens today (re
   - `DataHomeSummaryModel._count` turns any number into an int, and a missing or non-numeric value into 0. Before this, a missing key threw and failed the whole dashboard. `HomeSummaryEntity` fields now default to 0.
 - **Recent Activity:** `GET Dashboard/GetRecent` (`AppEndPoints.recentActivities`) → `HomeRemoteDataSource.getRecentActivities` (`callApiList`) → `HomeRepository` → `GetRecentActivitiesUseCase` → `HomeTabCubit`. The summary and activities requests start together. A failed activities request leaves the section empty and doesn't set the screen error. `{success: true, data: []}` ("No activities found") is a valid empty result, and the widget shows `l10n.recentActivityEmpty`.
   - `RecentActivityModel`: the item shape is unknown (the sample was empty). The text comes from the first non-empty of `message` / `title` / `description`, and the time from `createdAt` / `date`, shown with `timeAgo`. Icons: `recent_activity_new_icon.png` (NEW badge) when `RecentActivityEntity.isRegistration` (the text contains "register"), else `recent_activity_pharmacy_icon.png`. Both are 24.spMin, as in the Figma. The API has no activity type yet, so the text decides.
-- **Quick Actions** section is shown again (static buttons, no actions wired). The screen body is now a `SingleChildScrollView`.
+- **Quick Actions** section is shown again; the buttons now switch tabs (see "Quick actions navigation" below). The screen body is now a `SingleChildScrollView`.
 
 ## Pharmacy details: documents and PDF preview (update)
 - **Pharmacy tab documents:** "Tax Card" and "Pharmacy License (PDF)", always listed as in the design.
@@ -117,9 +117,39 @@ No automated tests exist for this module's Rate/Home cubits or screens today (re
 - **`DocumentPreviewScreen`** (`pharmacy_management_tab/document_preview/`, route `/document-preview`, no cubit): uses the `pdfx` package (`PdfViewPinch`, with vertical pages and pinch-to-zoom). A `data:` PDF is decoded with `PdfDocument.openData`; anything else fails and shows the error message (see `PdfDocumentViewWidget`). It shows a loader while opening and `l10n.documentPreviewError` if the file fails. The widget is stateful only so it owns and disposes the `PdfControllerPinch`.
 
 ## Pharmacy list filter (fix)
-`PharmacyManagementListWidget` now draws `PharmacyState.filteredPharmacy` (it drew `state.pharmacies`, so the All / Pending / Suspended chips changed the selection but never the list). An empty result shows `l10n.pharmacyEmptyState`. The "{count} registered" line is the API total (`l10n.pharmaciesRegistered`), no longer the hardcoded "89". `PharmacyFilter.matches` compares the API `verificationStatus` text, case-insensitively, with `PharmacyStatus.pending` / `suspended`. Only "Pending" has been seen from the API; the real word for suspended is unconfirmed.
+`PharmacyManagementListWidget` now draws `PharmacyState.filteredPharmacy` (it drew `state.pharmacies`, so the old All / Pending / Suspended chips changed the selection but never the list). An empty result shows `l10n.pharmacyEmptyState`. The "{count} registered" line is the API total (`l10n.pharmaciesRegistered`), no longer the hardcoded "89". `PharmacyFilter.matches` compares the API `verificationStatus` text, case-insensitively, with `PharmacyStatus.pending` / `suspended`. Only "Pending" has been seen from the API; the real word for suspended is unconfirmed.
 
 ### Real documents in the preview (update)
 - `PharmacyEntity.taxCardDocument` / `nationalIdDocument` return the response's `taxCard` / `ownerNationalId` only when it is a `data:` URI or an http(s) link (`_usableDocument`); plain text (e.g. a 7-character test value, or an ID number) gives `null`. **The response has no pharmacy-license field**, so the license row's View button is always disabled.
 - `PharmacyDetailsCubit.openDocument(title, {required source})` opens the preview; it is only called when `source` is non-null.
 - The preview screen is now stateless and picks a viewer from `DocumentPreviewArgs.isPdf`: `PdfDocumentViewWidget` for `data:application/pdf` URIs, or `ImageDocumentViewWidget` (`InteractiveViewer` + `AppCachedImage`) for everything else, since the real `taxCard` is a base64 PNG. An http link to a `.pdf` is routed to the PDF viewer, which can't open it yet and shows the error message.
+
+## Pharmacy filters: All / Pending / Approved / Rejected-Blocked
+
+The chips are **All** (default, `l10n.rateFilterAll`), **Pending**, **Approved** and **Rejected/Blocked** (`l10n.pharmacyFilterPending/Approved/Rejected`). All shows every pharmacy, whatever its status. `PharmacyFilter.statuses` groups the API `verificationStatus` words under each chip, compared case-insensitively through `PharmacyStatus.isAnyOf`:
+
+| Chip | API words |
+| --- | --- |
+| All | any (also null) |
+| Pending | `pending` |
+| Approved | `verified`, `approved` |
+| Rejected/Blocked | `rejected`, `unverified`, `blocked`, `suspended` |
+
+Only "Pending" has been seen from the server. The other words are guesses, so each chip accepts several of them. A status that matches none of these appears only under All. `PharmacyEntity.isVerified` accepts `verified` or `approved`. Tests: `test/core/enums/pharmacy_filter_test.dart`.
+
+## Card Verify → done mark
+
+After a successful card Verify, `PharmacyCubit.verifyPharmacy` adds the id to `PharmacyState.verifiedIds` and then refetches. `PharmacyState.isDone(pharmacy)` (`isVerified || verifiedIds.contains(id)`) replaces the button with `PharmacyVerifiedMarkWidget`, a green `Icons.check_circle` (`PharmacyCardDimens.doneIconSize`, key `TestKeys.pharmacyVerifiedDoneMark`). The mark shows even if the server's new status uses a word `isVerified` doesn't know. `verifiedIds` lives only for the session.
+
+## Quick actions navigation
+
+`HomeShellTab` (`core/enums/home_shell_tab.dart`) mirrors the shell's tab order. `HomeShellScreen` passes `onOpenTab` → `HomeTabScreen` → `QuickActionsWidget`, which calls it from each `QuickActionsItemWidget` (`GestureDetector`, so its multi-line label keeps the tile look):
+- Approve Rating (`TestKeys.approveRating`) → Rate tab.
+- Verify Users (`TestKeys.verifyUsers`) → Users (doctors) tab.
+- Verify Pharmacies (`TestKeys.verifyPharmacies`) → `PharmacyCubit.selectFilter(PharmacyFilter.pending)`, then the Pharmacy Management tab.
+
+The bottom nav highlights the new tab because it reads the same `_currentIndex`.
+
+## Details screen Verify → done mark
+
+`PharmacyDetailsActionsWidget` shows `PharmacyDetailsVerifiedMarkWidget` (green tile, white `Icons.check_circle`, key `TestKeys.pharmacyDetailsVerifiedDoneMark`) in place of the Verify button when `PharmacyDetailsState.showVerifiedMark` is true, meaning `pharmacy.isVerified || isVerifyDone`. It replaces the old disabled "Verified" text label. When Verify succeeds, `PharmacyDetailsCubit.verify` sets `isVerifyDone`, waits `AppConstants.pharmacyVerifyDoneDelay` (800 ms) so the mark is seen, then pops `true`; it skips the pop if the cubit closed during the wait. `isBusy` includes `isVerifyDone`, and Reject is disabled while the mark shows. The button and mark sizes are in `PharmacyDetailsDimens` (`actionButtonHeight`, `actionButtonRadius`).

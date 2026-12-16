@@ -16,6 +16,7 @@ import '../../../../../../core/constants/test_keys.dart';
 import '../../../rate_modules_tab/rate/widgets/text_avatar_widget.dart'
     show TextAvatarWidget;
 import '../cubit/pharmacy_cubit.dart';
+import 'pharmacy_verified_mark_widget.dart';
 
 /// One pharmacy in the Pharmacy Management list. Tapping the card opens its
 /// details; the Verify button verifies it in place.
@@ -27,6 +28,10 @@ class PharmacyCardWidget extends StatelessWidget {
     // Only this card rebuilds when its own verify request starts/ends.
     final isVerifying = context.select(
       (PharmacyCubit cubit) => cubit.state.verifyingId == pharmacy.id,
+    );
+    // Verified (by the server or by a tap in this session) → done mark.
+    final isDone = context.select(
+      (PharmacyCubit cubit) => cubit.state.isDone(pharmacy),
     );
     return GestureDetector(
       key: const ValueKey(TestKeys.pharmacyCardItem),
@@ -64,26 +69,26 @@ class PharmacyCardWidget extends StatelessWidget {
                             ),
                             Expanded(
                               flex: 1,
-                              // Already verified → a disabled "Verified"
-                              // label; otherwise "Verify" calls the API.
-                              child: AppButtonWidget(
-                                height: 28.h,
-                                width: 44.w,
-                                radius: 11.r,
-                                key: ValueKey(
-                                  '${TestKeys.pharmacyVerified}_${pharmacy.id}',
-                                ),
-                                text: pharmacy.isVerified
-                                    ? context.l10n.pharmacyVerifiedLabel
-                                    : context.l10n.pharmacyVerifyButton,
-                                isEnabled: !pharmacy.isVerified,
-                                isLoading: isVerifying,
-                                onPressed: () => context
-                                    .read<PharmacyCubit>()
-                                    .verifyPharmacy(pharmacy),
-                                style: AppTextStyles.bold16PrimaryColor,
-                                backgroundColor: AppColors.disabledButtonColor,
-                              ),
+                              // Verified → done mark; otherwise "Verify"
+                              // calls the API.
+                              child: isDone
+                                  ? const PharmacyVerifiedMarkWidget()
+                                  : AppButtonWidget(
+                                      height: 28.h,
+                                      width: 44.w,
+                                      radius: 11.r,
+                                      key: ValueKey(
+                                        '${TestKeys.pharmacyVerified}_${pharmacy.id}',
+                                      ),
+                                      text: context.l10n.pharmacyVerifyButton,
+                                      isLoading: isVerifying,
+                                      onPressed: () => context
+                                          .read<PharmacyCubit>()
+                                          .verifyPharmacy(pharmacy),
+                                      style: AppTextStyles.bold16PrimaryColor,
+                                      backgroundColor:
+                                          AppColors.disabledButtonColor,
+                                    ),
                             ),
                           ],
                         ),

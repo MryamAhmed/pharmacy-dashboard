@@ -78,6 +78,7 @@ class TestKeys {
   static const String homeQuickActions = 'homeQuickActions';
   static const String approveRating = 'approveRating';
   static const String verifyUsers = 'verifyUsers';
+  static const String verifyPharmacies = 'verifyPharmacies';
   static const String verifyParmacies = 'verifyParmacies';
 
   static const String pharmacyManagementPage = 'pharmacyManagementPage';
@@ -142,6 +143,7 @@ class TestKeys {
   static const String pharmacyCardItem = 'pharmacyCardItem';
   static const String pharmacyName = 'pharmacyName';
   static const String pharmacyVerified = 'pharmacyVerified';
+  static const String pharmacyVerifiedDoneMark = 'pharmacyVerifiedDoneMark';
   static const String pharmacyLocation = 'pharmacyLocation';
   static const String pharmacyOwner = 'pharmacyOwner';
   static const String pharmacyTime = 'pharmacyTime';
@@ -154,6 +156,8 @@ class TestKeys {
   static const String documentPreviewError = 'documentPreviewError';
   static const String pharmacyDetailsVerifyButton =
       'pharmacyDetailsVerifyButton';
+  static const String pharmacyDetailsVerifiedDoneMark =
+      'pharmacyDetailsVerifiedDoneMark';
   static const String pharmacyDetailsRejectButton =
       'pharmacyDetailsRejectButton';
   static const String pharmacyDetailsName = 'pharmacyDetailsName';

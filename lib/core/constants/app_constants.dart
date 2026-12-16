@@ -30,4 +30,9 @@ class AppConstants {
   /// real signed-in user is wired in — a stand-in value, not translatable
   /// copy, so it lives here rather than in `l10n`.
   static const String homePlaceholderUserName = 'Aya';
+
+  // ---------- Pharmacy details ----------
+  /// How long the details screen shows the done mark after a successful
+  /// Verify before it closes, so the admin sees that it worked.
+  static const Duration pharmacyVerifyDoneDelay = Duration(milliseconds: 800);
 }

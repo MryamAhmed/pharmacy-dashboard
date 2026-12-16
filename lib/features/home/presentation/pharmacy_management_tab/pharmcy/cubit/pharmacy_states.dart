@@ -29,8 +29,18 @@ abstract class PharmacyState with _$PharmacyState {
     /// Error from a Verify tap — shown in a SnackBar, kept separate from
     /// [error] so a failed verify doesn't replace the whole list.
     AppError? actionError,
+
+    /// Ids verified from a card in this session. Their button shows the
+    /// done mark right away, even if the refetched status uses a word
+    /// [PharmacyEntity.isVerified] doesn't know.
+    @Default(<String>{}) Set<String> verifiedIds,
   }) = _PharmacyState;
 
+  /// Pharmacies under the selected chip.
   List<PharmacyEntity> get filteredPharmacy =>
-      pharmacies.where((r) => selectedFilter.matches(r.status ?? '')).toList();
+      pharmacies.where((p) => selectedFilter.matches(p.status)).toList();
+
+  /// True when [pharmacy]'s Verify button should show the done mark.
+  bool isDone(PharmacyEntity pharmacy) =>
+      pharmacy.isVerified || verifiedIds.contains(pharmacy.id);
 }
