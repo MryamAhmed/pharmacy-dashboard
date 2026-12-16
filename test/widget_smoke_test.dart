@@ -12,6 +12,8 @@ import 'helpers/mocks/mock_cubits.dart';
 import 'package:pharmacy_app/features/splash/presentation/cubit/splash_cubit.dart';
 import 'package:pharmacy_app/features/splash/presentation/screens/splash_screen.dart';
 
+import 'helpers/mocks/mock_cubits.dart';
+
 void main() {
   testWidgets('Splash renders the background and logo', (tester) async {
     final goRouter = GoRouter(

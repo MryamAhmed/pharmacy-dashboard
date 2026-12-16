@@ -27,9 +27,7 @@ class RateDetailsPendingWidget extends StatelessWidget {
       ),
       child: AppText(
         key: const Key(TestKeys.rateDetailsDate),
-        text: context.l10n.rateDetailsPendingApproval(
-          rate.createdAt ?? '',
-        ),
+        text: context.l10n.rateDetailsPendingApproval(rate.createdAt ?? ''),
         style: AppTextStyles.regular12DashboardItem3Color,
       ),
     );
