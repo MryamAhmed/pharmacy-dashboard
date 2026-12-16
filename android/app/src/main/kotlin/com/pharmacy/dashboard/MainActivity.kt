@@ -1,4 +1,4 @@
-package com.pharmacy.app
+package com.pharmacy.dashboard
 
 import io.flutter.embedding.android.FlutterActivity
 
