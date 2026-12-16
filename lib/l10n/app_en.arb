@@ -158,6 +158,69 @@
   "searchHint": "ٍSearch",
   "rateFilterVerified":"Verified",
   "rateFilterPending":"Pending",
-  "rateFilterSuspended":"Suspended"
-
+  "rateFilterSuspended":"Suspended",
+  "pharmacyDetailsDocumentsUploaded": "Documents Uploaded",
+  "pharmacyDetailsTaxCard": "Tax Card",
+  "pharmacyDetailsViewButton": "View",
+  "pharmacyDetailsPharmacyTab": "Pharmacy",
+  "pharmacyDetailsOwnerTab": "Owner",
+  "pharmacyDetailsPhone": "Phone",
+  "pharmacyDetailsLicenseExpiry": "License Expiry",
+  "pharmacyDetailsLicenseNo": "License No.",
+  "pharmacyDetailsIndustry": "Industry",
+  "pharmacyDetailsOwnerName": "Owner Name",
+  "pharmacyDetailsWebsite": "Website",
+  "pharmacyDetailsEmail": "Email",
+  "pharmacyDetailsNationalId": "National ID",
+  "pharmacyVerifyButton": "Verify",
+  "pharmacyVerifiedLabel": "Verified",
+  "pharmacyRejectButton": "Reject",
+  "pharmacyDetailsEmptyValue": "-",
+  "doctorsTitle": "Users",
+  "doctorsRegistered": "{count} registered",
+  "@doctorsRegistered": {
+    "description": "Users tab subtitle — {count} is how many doctors the API returned",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "doctorsEmptyState": "No users found",
+  "doctorDetailsPhone": "Phone",
+  "doctorDetailsIdNumber": "ID Number",
+  "doctorDetailsDateOfBirth": "Date of Birth",
+  "doctorDetailsGender": "Gender",
+  "doctorDetailsNationality": "Nationality",
+  "doctorDetailsWorkArea": "Work Area",
+  "doctorDetailsLanguages": "Languages",
+  "doctorDetailsEducation": "Education",
+  "doctorDetailsWork": "Work",
+  "doctorDetailsSkills": "Skills",
+  "doctorDeleteButton": "Delete",
+  "doctorDetailsAboutTab": "About",
+  "doctorDetailsRatingTab": "Rating",
+  "doctorRatingsEmpty": "No ratings yet",
+  "homeDashboardClosedJobsSubtitle": "Closed Jobs",
+  "homeDashboardApprovedApplicationsSubtitle": "Approved Applications",
+  "recentActivityEmpty": "No recent activity",
+  "pharmacyDetailsPharmacyLicense": "Pharmacy License (PDF)",
+  "pharmacyDetailsOwnerNationalIdDocument": "Owner National ID (PDF)",
+  "pharmacyDetailsPhoneNumber": "Phone number",
+  "pharmacyDetailsUniversity": "University",
+  "pharmacyDetailsFaculty": "Faculty",
+  "pharmacyDetailsSpecification": "Specification",
+  "pharmacyDetailsDateOfBirth": "Date of birth",
+  "pharmacyDetailsGender": "Gender",
+  "documentPreviewError": "Couldn't open this document",
+  "pharmaciesRegistered": "{count} registered",
+  "@pharmaciesRegistered": {
+    "description": "Pharmacy tab subtitle — {count} is how many pharmacies the API returned",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pharmacyEmptyState": "No pharmacies found"
 }

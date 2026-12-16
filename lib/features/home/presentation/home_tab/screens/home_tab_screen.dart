@@ -18,6 +18,8 @@ import '../../../domain/entities/home_summary_entity.dart';
 import '../cubit/home_tab_cubit.dart';
 import '../cubit/home_tab_state.dart';
 import '../widgets/home_dashboard_items_widget.dart';
+import '../widgets/quick_actions_widget.dart';
+import '../widgets/recent_activity_widget.dart';
 
 /// "Home" bottom-nav tab.
 ///
@@ -41,30 +43,23 @@ class HomeTabScreen extends StatelessWidget {
       mobileBody: BlocBuilder<HomeTabCubit, HomeTabState>(
         builder: (context, state) {
           if (state.isLoading) return const AppLoadingWidget();
-          return Padding(
+          // Scrollable: 7 counter cards + quick actions + recent activity
+          // no longer fit on short screens.
+          return SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: AppPaddings.p24),
-            child: SizedBox(
-              width: double.infinity,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  HomeDashboardItemsWidget(
-                    homeSummaryEntity:
-                        state.homeSummaryEntity ??
-                        const HomeSummaryEntity(
-                          totalDoctors: 0,
-                          totalPharmacies: 0,
-                          totalActiveJobs: 0,
-                          totalApplications: 0,
-                          totalReviews: 0,
-                        ),
-                  ),
-                  const Gap(AppSpace.s24),
-                  //const QuickActionsWidget(),
-                  //const Gap(AppSpace.s24),
-                  //RecentActivityWidget(),
-                ],
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                HomeDashboardItemsWidget(
+                  homeSummaryEntity:
+                      state.homeSummaryEntity ?? const HomeSummaryEntity(),
+                ),
+                const Gap(AppSpace.s24),
+                const QuickActionsWidget(),
+                const Gap(AppSpace.s24),
+                RecentActivityWidget(activities: state.recentActivities),
+                const Gap(AppSpace.s24),
+              ],
             ),
           );
         },

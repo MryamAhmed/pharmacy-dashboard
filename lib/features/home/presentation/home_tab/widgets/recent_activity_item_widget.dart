@@ -7,6 +7,7 @@ import 'package:pharmacy_app/core/themes/app_colors.dart';
 import '../../../../../core/themes/app_text_style.dart';
 import '../../../../../shared/presentation/widgets/app_text.dart';
 
+/// One Recent Activity row: icon, activity sentence, and how long ago.
 class RecentActivityItemWidget extends StatelessWidget {
   final Widget icon;
   final String itemName;
@@ -31,20 +32,19 @@ class RecentActivityItemWidget extends StatelessWidget {
       ),
       padding: const EdgeInsets.all(AppPaddings.p12),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              icon,
-              const Gap(AppSpace.s20),
-              AppText(
-                key: Key(itemKey),
-                text: itemName,
-                style: AppTextStyles.regular12,
-                textAlign: TextAlign.center,
-              ),
-            ],
+          icon,
+          const Gap(AppSpace.s20),
+          // Expanded so a long activity sentence wraps instead of pushing
+          // the time off the card (real API text has no length limit).
+          Expanded(
+            child: AppText(
+              key: Key(itemKey),
+              text: itemName,
+              style: AppTextStyles.regular12,
+            ),
           ),
+          const Gap(AppSpace.s8),
           AppText(
             key: Key(durationKey),
             text: duration,

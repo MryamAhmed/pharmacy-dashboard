@@ -65,6 +65,16 @@ class TestKeys {
   static const String homeDashboardSubTitle2 = 'homeDashboardSubTitle2';
   static const String homeDashboardSubTitle3 = 'homeDashboardSubTitle3';
   static const String homeDashboardSubTitle4 = 'homeDashboardSubTitle4';
+  static const String homeDashboardTitle5 = 'homeDashboardTitle5';
+  static const String homeDashboardTitle6 = 'homeDashboardTitle6';
+  static const String homeDashboardTitle7 = 'homeDashboardTitle7';
+  static const String homeDashboardSubTitle5 = 'homeDashboardSubTitle5';
+  static const String homeDashboardSubTitle6 = 'homeDashboardSubTitle6';
+  static const String homeDashboardSubTitle7 = 'homeDashboardSubTitle7';
+  static const String homeRecentActivity = 'homeRecentActivity';
+  static const String recentActivityEmpty = 'recentActivityEmpty';
+  static const String recentActivityItem = 'recentActivityItem';
+  static const String recentActivityDuration = 'recentActivityDuration';
   static const String homeQuickActions = 'homeQuickActions';
   static const String approveRating = 'approveRating';
   static const String verifyUsers = 'verifyUsers';
@@ -72,6 +82,25 @@ class TestKeys {
 
   static const String pharmacyManagementPage = 'pharmacyManagementPage';
   static const String ratePage = 'ratePage';
+
+  // ---------- Users (doctors) tab ----------
+  static const String doctorsPage = 'doctorsPage';
+  static const String doctorsCount = 'doctorsCount';
+  static const String doctorsSearchField = 'doctorsSearchField';
+  static const String doctorsEmptyState = 'doctorsEmptyState';
+  static const String doctorCardItem = 'doctorCardItem';
+  static const String doctorCardName = 'doctorCardName';
+  static const String doctorCardSubtitle = 'doctorCardSubtitle';
+  static const String doctorDetailsPage = 'doctorDetailsPage';
+  static const String doctorDetailsName = 'doctorDetailsName';
+  static const String doctorDetailsCity = 'doctorDetailsCity';
+  static const String doctorDetailsWorkTitle = 'doctorDetailsWorkTitle';
+  static const String doctorDetailsSkillsTitle = 'doctorDetailsSkillsTitle';
+  static const String doctorDetailsDeleteButton = 'doctorDetailsDeleteButton';
+  static const String doctorDetailsAboutTab = 'doctorDetailsAboutTab';
+  static const String doctorDetailsRatingTab = 'doctorDetailsRatingTab';
+  static const String doctorRatingItem = 'doctorRatingItem';
+  static const String doctorRatingsEmpty = 'doctorRatingsEmpty';
   static const String userManagementPage = 'userManagementPage';
 
   // rate — individual tab screens
@@ -117,5 +146,39 @@ class TestKeys {
   static const String pharmacyOwner = 'pharmacyOwner';
   static const String pharmacyTime = 'pharmacyTime';
   static const String searchBarWidget = 'searchBarWidget';
-  static const String pharmacyFilterTab ='pharmacyFilterTab';
+  static const String pharmacyFilterTab = 'pharmacyFilterTab';
+  //pharmacy details
+  static const String pharmacyEmptyState = 'pharmacyEmptyState';
+  static const String pharmacyDetailsPage = 'pharmacyDetailsPage';
+  static const String documentPreviewPage = 'documentPreviewPage';
+  static const String documentPreviewError = 'documentPreviewError';
+  static const String pharmacyDetailsVerifyButton =
+      'pharmacyDetailsVerifyButton';
+  static const String pharmacyDetailsRejectButton =
+      'pharmacyDetailsRejectButton';
+  static const String pharmacyDetailsName = 'pharmacyDetailsName';
+  static const String pharmacyDetailsAddress = 'pharmacyDetailsAddress';
+  static const String pharmacyDetailsOwnerTab = 'pharmacyDetailsOwnerTab';
+  static const String pharmacyDetailsTab = 'pharmacyDetailsTab';
+
+  static const String pharmacyDetailsPhoneNumber = 'pharmacyDetailsPhoneNumber';
+  static const String pharmacyDetailsPhoneNumberValue =
+      'pharmacyDetailsPhoneNumberValue';
+  static const String pharmacyDetailsPharmacySection =
+      'pharmacyDetailsPharmacySection';
+  static const String pharmacyDetailsOwnerSection =
+      'pharmacyDetailsOwnerSection';
+  static const String pharmacyDetailsDocumentCard =
+      'pharmacyDetailsDocumentCard';
+  static const String pharmacyDetailsDocumentName =
+      'pharmacyDetailsDocumentName';
+  static const String pharmacyDetailsDocumentViewButton =
+      'pharmacyDetailsDocumentViewButton';
+
+  // static const String pharmacyDetailsEmail = 'pharmacyDetailsEmail';
+  // static const String pharmacyDetailsWebsite = 'pharmacyDetailsWebsite';
+  // static const String pharmacyDetailsLogo = 'pharmacyDetailsLogo';
+  // static const String pharmacyDetailsTaxCard = 'pharmacyDetailsTaxCard';
+  // static const String pharmacyDetailsStatus = 'pharmacyDetailsStatus';
+  // static const String pharmacyDetailsButtonLabel = 'pharmacyDetailsButtonLabel';
 }

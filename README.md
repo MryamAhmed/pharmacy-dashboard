@@ -5,7 +5,7 @@ project. It keeps the reusable foundation (theming, ScreenUtil, localization,
 routing, DI, Dio networking + `Either` error handling, and the shared widget
 library) and ships a minimal **splash → login → home** flow.
 
-- **App id / bundle id:** `com.pharmacy.app`
+- **App id / bundle id:** `com.pharmacy.dashboard`
 - **Dart package name:** `pharmacy_app`
 - **Display name:** Pharmacy
 - No Firebase, no bundled image/font assets, default Flutter launcher icon.

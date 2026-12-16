@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 import 'package:pharmacy_app/gen/assets.gen.dart';
 
@@ -6,11 +7,17 @@ import '../../../../../core/constants/app_values.dart';
 import '../../../../../core/constants/test_keys.dart';
 import '../../../../../core/extensions/build_context_localizations.dart';
 import '../../../../../core/themes/app_text_style.dart';
+import '../../../../../core/utils/date_converter.dart';
 import '../../../../../shared/presentation/widgets/app_text.dart';
+import '../../../domain/entities/recent_activity_entity.dart';
 import 'recent_activity_item_widget.dart';
 
+/// "Recent Activity" section of the Home tab, filled from
+/// `GET Dashboard/GetRecent`. Shows a short message when the API has none.
 class RecentActivityWidget extends StatelessWidget {
-  const RecentActivityWidget({super.key});
+  const RecentActivityWidget({super.key, required this.activities});
+
+  final List<RecentActivityEntity> activities;
 
   @override
   Widget build(BuildContext context) {
@@ -18,27 +25,34 @@ class RecentActivityWidget extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AppText(
-          key: const Key(TestKeys.homeQuickActions),
+          key: const Key(TestKeys.homeRecentActivity),
           text: context.l10n.recentActivityTitle,
           style: AppTextStyles.bold16,
-          textAlign: TextAlign.center,
         ),
         const Gap(AppSpace.s12),
-        RecentActivityItemWidget(
-          icon: Assets.images.icons.recentActivityDummy1Icon.svg(),
-          itemKey: 'dummy1',
-          itemName: 'El Ezaby posted Fresh Pharmacist',
-          duration: '15m',
-          durationKey: 'durationDummy1',
-        ),
-        const Gap(AppSpace.s8),
-        RecentActivityItemWidget(
-          icon: Assets.images.icons.recentActivityDummy2Icon.svg(),
-          itemKey: 'dummy2',
-          itemName: 'Al Nil Pharmacy registered',
-          duration: '3h',
-          durationKey: 'durationDummy2',
-        ),
+        if (activities.isEmpty)
+          AppText(
+            key: const Key(TestKeys.recentActivityEmpty),
+            text: context.l10n.recentActivityEmpty,
+            style: AppTextStyles.regular12Hintstyle,
+          )
+        else
+          for (var i = 0; i < activities.length; i++) ...[
+            if (i > 0) const Gap(AppSpace.s8),
+            RecentActivityItemWidget(
+              // Same icons as the Figma: NEW badge for registrations,
+              // pharmacy building for everything else.
+              icon:
+                  (activities[i].isRegistration
+                          ? Assets.images.icons.recentActivityNewIcon
+                          : Assets.images.icons.recentActivityPharmacyIcon)
+                      .image(width: 24.spMin, height: 24.spMin),
+              itemKey: '${TestKeys.recentActivityItem}_$i',
+              itemName: activities[i].text,
+              duration: timeAgo(activities[i].createdAt ?? ''),
+              durationKey: '${TestKeys.recentActivityDuration}_$i',
+            ),
+          ],
       ],
     );
   }

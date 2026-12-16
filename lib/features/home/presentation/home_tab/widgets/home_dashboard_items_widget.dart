@@ -8,12 +8,15 @@ import '../../../../../core/themes/app_colors.dart';
 import '../../../domain/entities/home_summary_entity.dart';
 import 'home_dashboard_item_widget.dart';
 
+/// The Home tab's counter cards, two per row. The last three (Active Jobs,
+/// Closed Jobs, Approved Applications) reuse the first three cards' colors.
 class HomeDashboardItemsWidget extends StatelessWidget {
   const HomeDashboardItemsWidget({super.key, required this.homeSummaryEntity});
   final HomeSummaryEntity homeSummaryEntity;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Column(
       children: [
         Row(
@@ -22,7 +25,7 @@ class HomeDashboardItemsWidget extends StatelessWidget {
               child: HomeDashboardItemWidget(
                 itemColor: AppColors.primaryColor,
                 titleKey: TestKeys.homeDashboardTitle1,
-                subTitle: context.l10n.homeDashboardUsersSubtitle,
+                subTitle: l10n.homeDashboardUsersSubtitle,
                 subTitleKey: TestKeys.homeDashboardSubTitle1,
                 title: homeSummaryEntity.totalDoctors.toString(),
               ),
@@ -32,7 +35,7 @@ class HomeDashboardItemsWidget extends StatelessWidget {
               child: HomeDashboardItemWidget(
                 itemColor: AppColors.dashboardItem2Color,
                 titleKey: TestKeys.homeDashboardTitle2,
-                subTitle: context.l10n.homeDashboardActiveJobsSubtitle,
+                subTitle: l10n.homeDashboardActiveJobsSubtitle,
                 subTitleKey: TestKeys.homeDashboardSubTitle2,
                 title: homeSummaryEntity.totalActiveJobs.toString(),
               ),
@@ -46,7 +49,7 @@ class HomeDashboardItemsWidget extends StatelessWidget {
               child: HomeDashboardItemWidget(
                 itemColor: AppColors.dashboardItem3Color,
                 titleKey: TestKeys.homeDashboardTitle3,
-                subTitle: context.l10n.homeDashboardPharmaciesSubtitle,
+                subTitle: l10n.homeDashboardPharmaciesSubtitle,
                 subTitleKey: TestKeys.homeDashboardSubTitle3,
                 title: homeSummaryEntity.totalPharmacies.toString(),
               ),
@@ -56,11 +59,53 @@ class HomeDashboardItemsWidget extends StatelessWidget {
               child: HomeDashboardItemWidget(
                 itemColor: AppColors.dashboardItem4Color,
                 titleKey: TestKeys.homeDashboardTitle4,
-                subTitle: context.l10n.homeDashboardApplicationsSubtitle,
+                subTitle: l10n.homeDashboardApplicationsSubtitle,
                 subTitleKey: TestKeys.homeDashboardSubTitle4,
                 title: homeSummaryEntity.totalApplications.toString(),
               ),
             ),
+          ],
+        ),
+        const Gap(AppSpace.s8),
+        // New cards — same colors as cards 1, 2 and 3.
+        Row(
+          children: [
+            Expanded(
+              child: HomeDashboardItemWidget(
+                itemColor: AppColors.primaryColor,
+                titleKey: TestKeys.homeDashboardTitle5,
+                subTitle: l10n.homeDashboardActiveJobsSubtitle,
+                subTitleKey: TestKeys.homeDashboardSubTitle5,
+                title: homeSummaryEntity.totalActiveJobs.toString(),
+              ),
+            ),
+            const Gap(AppSpace.s12),
+            Expanded(
+              child: HomeDashboardItemWidget(
+                itemColor: AppColors.dashboardItem2Color,
+                titleKey: TestKeys.homeDashboardTitle6,
+                subTitle: l10n.homeDashboardClosedJobsSubtitle,
+                subTitleKey: TestKeys.homeDashboardSubTitle6,
+                title: homeSummaryEntity.totalClosedJobs.toString(),
+              ),
+            ),
+          ],
+        ),
+        const Gap(AppSpace.s8),
+        Row(
+          children: [
+            Expanded(
+              child: HomeDashboardItemWidget(
+                itemColor: AppColors.dashboardItem3Color,
+                titleKey: TestKeys.homeDashboardTitle7,
+                subTitle: l10n.homeDashboardApprovedApplicationsSubtitle,
+                subTitleKey: TestKeys.homeDashboardSubTitle7,
+                title: homeSummaryEntity.totalApprovedApplications.toString(),
+              ),
+            ),
+            const Gap(AppSpace.s12),
+            // Empty half keeps the 7th card the same width as the others.
+            const Expanded(child: SizedBox.shrink()),
           ],
         ),
       ],

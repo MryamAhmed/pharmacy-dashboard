@@ -49,7 +49,35 @@ Presentation, one folder per tab:
 - `presentation/pharmacy_management/screens/pharmacy_management_screen.dart`, `presentation/user_management/screens/user_management_screen.dart` — pure UI stubs rendering the shared `AppComingSoonView` widget with a tab-specific icon and `context.l10n.<tab>Title` / `context.l10n.comingSoon`. No cubits yet — add one per tab as each becomes real.
 
 ## State management
-`Cubit` + **Freezed** state throughout (`HomeTabState`, `RateState`; `PharmacyManagementScreen`/`UserManagementScreen` have no state yet since they're static placeholders).
+`Cubit` + **Freezed** state throughout (`HomeTabState`, `RateState`, `PharmacyDetailsState`).
+
+Pharmacy details: `presentation/pharmacy_management_tab/pharmacy_details/cubit/pharmacy_details_states.dart` is a `@freezed` class with `required PharmacyEntity pharmacy` (the tapped pharmacy) and `selectedTab` (`PharmacyDetailsTab`, default `pharmacy`). The generated file must be declared with `part 'pharmacy_details_states.freezed.dart';` or `build_runner` skips it. `PharmacyDetailsCubit(@factoryParam PharmacyEntity pharmacy)` (`@injectable`) seeds `PharmacyDetailsState(pharmacy: pharmacy)`; `changeTab(tab)` returns early if `tab` is already selected (Bloc only de-duplicates equal states after its first emit), otherwise emits `copyWith(selectedTab: tab)`. Tests: `test/features/home/presentation/pharmacy_management_tab/pharmacy_details/cubit/pharmacy_details_cubit_test.dart` (fixture: `test/helpers/fixtures/pharmacy_fixtures.dart`).
+
+Navigation to pharmacy details: tapping a `PharmacyCardWidget` calls `PharmacyCubit.openPharmacyDetails(pharmacy)` → `GoRouter.pushNamed(AppRouteNames.pharmacyDetails, extra: pharmacy)`. The top-level `/pharmacy-details` route creates the cubit there — `BlocProvider(create: (_) => getIt.get<PharmacyDetailsCubit>(param1: state.extra! as PharmacyEntity))` around `PharmacyDetailsScreen` — so a fresh cubit exists only while the details page is open and is closed on pop. It is **not** provided by the `home` route.
+
+Pharmacy/Owner tabs: `InformationTabWidget` is a `BlocBuilder` (rebuilds only on `selectedTab` change) rendering two `InformationTabItemWidget` pills (`TestKeys.pharmacyDetailsTab` / `pharmacyDetailsOwnerTab`); each tap calls `changeTab`. The screen body is a `BlocBuilder` that passes `state.pharmacy` to `PharmacyInfoTitle(pharmacy:)` and `PharmacyInformationSectionWidget(pharmacy:)`, or shows `OwnerInformationSectionWidget`.
+
+Pharmacy details data: everything shown is the tapped `PharmacyEntity` from `GET Dashboard/pharmacies` (passed via `extra`, no separate details API). Mapping:
+| UI | Source |
+|---|---|
+| Header avatar | `logo` via `AppCachedImage` (URL or base64), else first letter of `pharmacyName` (`TextAvatarWidget`) |
+| Header name / subtitle | `pharmacyName` / `pharmacyAddress` |
+| Phone / Website / Industry / Owner name | `pharmacyPhoneNumber` / `website` / `pharmacyIndustry` / `pharmacyOwnerName` |
+| License expiry, license no., owner email | not in the API → `l10n.pharmacyDetailsEmptyValue` ("-") |
+| Owner tab: name / phone / national ID | `pharmacyOwnerName` / `pharmacyOwnerPhoneNumber` / `ownerNationalId` |
+| Tax card document row (both tabs) | shown only when `taxCard` is non-empty; View is still a no-op |
+
+Null and `""` both render as "-". The status key is **`verificationStatus`** (e.g. `"Pending"`), and the model maps it to the entity's `status`. Before this fix the model read `status`, so status was always null and `isVerified` and the filters never matched. `ownerUniversity`, `ownerFaculty`, `ownerSpecification`, `ownerDateOfBirth` and `ownerGender` are parsed into the entity but not shown yet (the design has no rows for them). The model reads every value with `?.toString()` because several are null in the samples and their real types are unknown. JSON keys live in `ApiParamConstants`.
+
+Verify / Reject (pharmacy details): `PharmacyDetailsActionsWidget` (bottom bar) replaced the reused `RateDetailsBottomNavigatorsWidget`, which depends on `RateDetailsCubit`. Verify → `PharmacyDetailsCubit.verify()` → `VerifyPharmacyUseCase` → `PUT Dashboard/verify?pharmacyId=`; Reject → `reject()` → `UnverifyPharmacyUseCase` → `PUT Dashboard/unverify?pharmacyId=`. The state has `isVerifying`, `isRejecting` (`isBusy` getter disables both buttons) and `error`, which `BlocListener` shows in a SnackBar. On success the cubit calls `pop(true)` and `PharmacyCubit.openPharmacyDetails` (awaiting `pushNamed<bool>`) refetches the list. Verify shows a disabled "Verified" label when `PharmacyEntity.isVerified` (`status` lowercased == `PharmacyStatus.verified.name`).
+
+Verify on the card: `PharmacyCardWidget`'s button calls `PharmacyCubit.verifyPharmacy(pharmacy)`. `PharmacyState.verifyingId` puts the loader on that card only (`context.select`); `actionError` (kept separate from the list `error`) is shown in a SnackBar by `PharmacyManagementScreen`'s `BlocConsumer`. Success → silent `_load()` refetch.
+
+Data layer: `PharmasyRemoteDataSource.verifyPharmacy/unverifyPharmacy` use `callApiNoData`. The response `{message, success, data: bool}` only echoes the new flag, so nothing is parsed. The endpoints are `AppEndPoints.verifyPharmacy/unverifyPharmacy`, with the query key `ApiParamConstants.pharmacyId`. **Both are PUT**: POST returns 405.
+
+`PharmacyFilter.matches` now compares against `PharmacyStatus.x.name` (it compared a `String` to the enum value, which was always false).
+
+Pharmacy details "Documents Uploaded" section: each document is a `PharmacyDocumentWidget` (`pharmacy_details/widgets/pharmacy_document_widget.dart`): file icon, `name`, and a fixed-width `AppButtonWidget` "View" (`onViewPressed`). The button gets an explicit width and must not be wrapped in `Expanded`.
 
 ## Dependency injection
 `HomeRemoteDataSourceImpl`, `HomeRepositoryImpl`, `GetHomeSummaryUseCase`, `HomeTabCubit`, `RateRemoteDataSourceImpl`, `RateRepositoryImpl`, `GetRatesUseCase`, and `RateCubit` are all registered via Injectable annotations (`@LazySingleton(as: Interface)` / `@injectable`) — nothing in this module is manually registered in `core/di/di.dart`. Wiring is generated into `di.config.dart` by `build_runner` (gitignored — regenerate locally with `dart run build_runner build --delete-conflicting-outputs`).
@@ -71,3 +99,27 @@ Rate tab strings: `ratePendingTitle` (app-bar title — distinct from `rateTitle
 
 ## Testing
 No automated tests exist for this module's Rate/Home cubits or screens today (removed by explicit request during the Rate tab's build-out). The shared filter-tab row Rate now wraps is covered by `test/shared/presentation/widgets/app_filter_tabs_widget_test.dart` (5 chips with counts, 4 label-only chips, tap callback).
+
+## Home tab: counters and Recent Activity (update)
+- **Tab order:** Home, Pharmacy, Rate, **Users** (4th). `HomeShellScreen._tabs` and the `HomeBottomNavBar` items must stay in the same order.
+- **Counters** (`HomeDashboardItemsWidget`, two per row): Users, Active Jobs, Pharmacies, Applications, then three new cards that reuse colors 1–3 (primary, item2, item3): **Active Jobs** (`totalActiveJobs` again), **Closed Jobs** (`totalClosedJobs`) and **Approved Applications** (`totalApprovedApplications`).
+  - `totalClosedJobs` and `totalApprovedApplications` were not in the `Dashboard/stats` response seen so far, so those key names are assumptions.
+  - `DataHomeSummaryModel._count` turns any number into an int, and a missing or non-numeric value into 0. Before this, a missing key threw and failed the whole dashboard. `HomeSummaryEntity` fields now default to 0.
+- **Recent Activity:** `GET Dashboard/GetRecent` (`AppEndPoints.recentActivities`) → `HomeRemoteDataSource.getRecentActivities` (`callApiList`) → `HomeRepository` → `GetRecentActivitiesUseCase` → `HomeTabCubit`. The summary and activities requests start together. A failed activities request leaves the section empty and doesn't set the screen error. `{success: true, data: []}` ("No activities found") is a valid empty result, and the widget shows `l10n.recentActivityEmpty`.
+  - `RecentActivityModel`: the item shape is unknown (the sample was empty). The text comes from the first non-empty of `message` / `title` / `description`, and the time from `createdAt` / `date`, shown with `timeAgo`. Icons: `recent_activity_new_icon.png` (NEW badge) when `RecentActivityEntity.isRegistration` (the text contains "register"), else `recent_activity_pharmacy_icon.png`. Both are 24.spMin, as in the Figma. The API has no activity type yet, so the text decides.
+- **Quick Actions** section is shown again (static buttons, no actions wired). The screen body is now a `SingleChildScrollView`.
+
+## Pharmacy details: documents and PDF preview (update)
+- **Pharmacy tab documents:** "Tax Card" and "Pharmacy License (PDF)", always listed as in the design.
+- **Owner tab rows** now match the design: Owner Name, Phone number, University, Faculty, Specification, Date of birth (formatted when it parses), Gender, then the "Owner National ID (PDF)" document. The owner fields come from `Dashboard/pharmacies`: `pharmacyOwnerName`, `pharmacyOwnerPhoneNumber`, `ownerUniversity`, `ownerFaculty`, `ownerSpecification`, `ownerDateOfBirth`, `ownerGender`. Email and National ID rows were removed from the UI.
+- **View buttons** call `PharmacyDetailsCubit.openDocument(title)`, which does `pushNamed(AppRouteNames.documentPreview, extra: DocumentPreviewArgs(title, source))`.
+- **No file → disabled button:** each document row is always listed, but its View button is enabled only when the backend sent that file (`onViewPressed: null` otherwise). There is no placeholder PDF.
+- **`DocumentPreviewScreen`** (`pharmacy_management_tab/document_preview/`, route `/document-preview`, no cubit): uses the `pdfx` package (`PdfViewPinch`, with vertical pages and pinch-to-zoom). A `data:` PDF is decoded with `PdfDocument.openData`; anything else fails and shows the error message (see `PdfDocumentViewWidget`). It shows a loader while opening and `l10n.documentPreviewError` if the file fails. The widget is stateful only so it owns and disposes the `PdfControllerPinch`.
+
+## Pharmacy list filter (fix)
+`PharmacyManagementListWidget` now draws `PharmacyState.filteredPharmacy` (it drew `state.pharmacies`, so the All / Pending / Suspended chips changed the selection but never the list). An empty result shows `l10n.pharmacyEmptyState`. The "{count} registered" line is the API total (`l10n.pharmaciesRegistered`), no longer the hardcoded "89". `PharmacyFilter.matches` compares the API `verificationStatus` text, case-insensitively, with `PharmacyStatus.pending` / `suspended`. Only "Pending" has been seen from the API; the real word for suspended is unconfirmed.
+
+### Real documents in the preview (update)
+- `PharmacyEntity.taxCardDocument` / `nationalIdDocument` return the response's `taxCard` / `ownerNationalId` only when it is a `data:` URI or an http(s) link (`_usableDocument`); plain text (e.g. a 7-character test value, or an ID number) gives `null`. **The response has no pharmacy-license field**, so the license row's View button is always disabled.
+- `PharmacyDetailsCubit.openDocument(title, {required source})` opens the preview; it is only called when `source` is non-null.
+- The preview screen is now stateless and picks a viewer from `DocumentPreviewArgs.isPdf`: `PdfDocumentViewWidget` for `data:application/pdf` URIs, or `ImageDocumentViewWidget` (`InteractiveViewer` + `AppCachedImage`) for everything else, since the real `taxCard` is a base64 PNG. An http link to a `.pdf` is routed to the PDF viewer, which can't open it yet and shows the error message.

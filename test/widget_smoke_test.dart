@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 // Project imports:
+import 'helpers/mocks/mock_cubits.dart';
 import 'package:pharmacy_app/features/splash/presentation/cubit/splash_cubit.dart';
 import 'package:pharmacy_app/features/splash/presentation/screens/splash_screen.dart';
 
@@ -28,8 +29,6 @@ void main() {
         designSize: const Size(402, 883),
         builder: (context, child) => MaterialApp(
           home: BlocProvider(
-            // GeneralCubit is only used after the 2s timer, which this
-            // first-frame test never reaches, so a bare mock is enough.
             create: (_) => SplashCubit(goRouter, MockGeneralCubit()),
             child: const SplashScreen(key: Key('splash')),
           ),

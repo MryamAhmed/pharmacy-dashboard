@@ -102,6 +102,29 @@ class HomeBottomNavBar extends StatelessWidget {
             ),
             label: '',
           ),
+          // Users (profile) tab — 4th, matching HomeShellScreen's _tabs.
+          BottomNavigationBarItem(
+            icon: Assets.images.icons.userTabIcon.svg(
+              height: 24.spMin,
+              width: 24.spMin,
+              color: AppColors.hintStyleColor,
+            ),
+            activeIcon: Container(
+              height: 36.spMin,
+              width: 36.spMin,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.primaryColor,
+              ),
+              child: Center(
+                child: Assets.images.icons.userTabIcon.svg(
+                  height: 24.spMin,
+                  width: 24.spMin,
+                ),
+              ),
+            ),
+            label: '',
+          ),
         ],
       ),
     );
