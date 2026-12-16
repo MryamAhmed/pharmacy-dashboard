@@ -75,7 +75,7 @@ class DoctorDetailsAboutWidget extends StatelessWidget {
           value: orEmpty(doctor.education),
         ),
         AppText(
-          key: const ValueKey('${TestKeys.doctorDetailsSectionTitle}_work'),
+          key: const ValueKey(TestKeys.doctorDetailsWorkTitle),
           text: l10n.doctorDetailsWork,
           style: AppTextStyles.bold14,
         ),
@@ -88,7 +88,7 @@ class DoctorDetailsAboutWidget extends StatelessWidget {
             DoctorDetailsTextCardWidget(text: entry),
         const Gap(AppSpace.s8),
         AppText(
-          key: const ValueKey('${TestKeys.doctorDetailsSectionTitle}_skills'),
+          key: const ValueKey(TestKeys.doctorDetailsSkillsTitle),
           text: l10n.doctorDetailsSkills,
           style: AppTextStyles.bold14,
         ),

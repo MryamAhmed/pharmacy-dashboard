@@ -94,7 +94,8 @@ class TestKeys {
   static const String doctorDetailsPage = 'doctorDetailsPage';
   static const String doctorDetailsName = 'doctorDetailsName';
   static const String doctorDetailsCity = 'doctorDetailsCity';
-  static const String doctorDetailsSectionTitle = 'doctorDetailsSectionTitle';
+  static const String doctorDetailsWorkTitle = 'doctorDetailsWorkTitle';
+  static const String doctorDetailsSkillsTitle = 'doctorDetailsSkillsTitle';
   static const String doctorDetailsDeleteButton = 'doctorDetailsDeleteButton';
   static const String doctorDetailsAboutTab = 'doctorDetailsAboutTab';
   static const String doctorDetailsRatingTab = 'doctorDetailsRatingTab';
