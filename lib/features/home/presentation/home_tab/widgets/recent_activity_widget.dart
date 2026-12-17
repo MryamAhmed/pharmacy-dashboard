@@ -19,6 +19,16 @@ class RecentActivityWidget extends StatelessWidget {
 
   final List<RecentActivityEntity> activities;
 
+  /// Localized sentence for one activity, built from its type + user name.
+  String _message(BuildContext context, RecentActivityEntity activity) {
+    final l10n = context.l10n;
+    final name = activity.userName;
+    if (activity.isRegistration) return l10n.recentActivityRegistered(name);
+    if (activity.isJobPosted) return l10n.recentActivityJobPosted(name);
+    if (activity.isJobClosed) return l10n.recentActivityJobClosed(name);
+    return l10n.recentActivityGeneric(name);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -48,7 +58,7 @@ class RecentActivityWidget extends StatelessWidget {
                           : Assets.images.icons.recentActivityPharmacyIcon)
                       .image(width: 24.spMin, height: 24.spMin),
               itemKey: '${TestKeys.recentActivityItem}_$i',
-              itemName: activities[i].text,
+              itemName: _message(context, activities[i]),
               duration: timeAgo(activities[i].createdAt ?? ''),
               durationKey: '${TestKeys.recentActivityDuration}_$i',
             ),

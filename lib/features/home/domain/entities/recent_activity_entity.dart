@@ -1,17 +1,28 @@
 /// One row of the Home tab's "Recent Activity" (`GET Dashboard/GetRecent`),
-/// e.g. "Al Nil Pharmacy registered" · 3h.
+/// e.g. "Aya registered" · 3 h ago.
 class RecentActivityEntity {
-  const RecentActivityEntity({required this.text, this.createdAt});
+  const RecentActivityEntity({
+    required this.userName,
+    required this.activityType,
+    this.createdAt,
+  });
 
-  /// The activity sentence shown in the row.
-  final String text;
+  /// Name of the user who triggered the activity.
+  final String userName;
 
-  /// Raw timestamp from the API, turned into "3h ago" by the widget.
+  /// Raw API type: `Registered`, `JobPosted`, `JobClosed`, ...
+  final String activityType;
+
+  /// Raw timestamp from the API, turned into "3 h ago" by the widget.
   final String? createdAt;
 
-  /// True for "X registered" activities (shown with the NEW icon in the
-  /// design); everything else, e.g. "X posted a job", gets the pharmacy
-  /// icon. The API sends no activity type yet, so the text decides — switch
-  /// to a real type field once the backend adds one.
-  bool get isRegistration => text.toLowerCase().contains('register');
+  /// True for registration activities (shown with the NEW icon in the
+  /// design); everything else gets the pharmacy icon.
+  bool get isRegistration => activityType.toLowerCase() == 'registered';
+
+  /// True when a manager posted a job.
+  bool get isJobPosted => activityType.toLowerCase() == 'jobposted';
+
+  /// True when a manager closed a job.
+  bool get isJobClosed => activityType.toLowerCase() == 'jobclosed';
 }

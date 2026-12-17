@@ -1,5 +1,11 @@
+/// Formats an ISO-8601 date string as a relative "time ago" label.
+///
+/// Returns an empty string when [dateString] is empty or unparseable (e.g. the
+/// API sent a null `createdAt`), so callers never crash while building UI.
 String timeAgo(String dateString) {
-  final date = DateTime.parse(dateString);
+  // `tryParse` avoids the FormatException that `parse` throws on bad input.
+  final date = DateTime.tryParse(dateString);
+  if (date == null) return '';
   final difference = DateTime.now().difference(date);
 
   if (difference.inSeconds < 60) {

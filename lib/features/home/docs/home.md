@@ -106,7 +106,7 @@ No automated tests exist for this module's Rate/Home cubits or screens today (re
   - `totalClosedJobs` and `totalApprovedApplications` were not in the `Dashboard/stats` response seen so far, so those key names are assumptions.
   - `DataHomeSummaryModel._count` turns any number into an int, and a missing or non-numeric value into 0. Before this, a missing key threw and failed the whole dashboard. `HomeSummaryEntity` fields now default to 0.
 - **Recent Activity:** `GET Dashboard/GetRecent` (`AppEndPoints.recentActivities`) → `HomeRemoteDataSource.getRecentActivities` (`callApiList`) → `HomeRepository` → `GetRecentActivitiesUseCase` → `HomeTabCubit`. The summary and activities requests start together. A failed activities request leaves the section empty and doesn't set the screen error. `{success: true, data: []}` ("No activities found") is a valid empty result, and the widget shows `l10n.recentActivityEmpty`.
-  - `RecentActivityModel`: the item shape is unknown (the sample was empty). The text comes from the first non-empty of `message` / `title` / `description`, and the time from `createdAt` / `date`, shown with `timeAgo`. Icons: `recent_activity_new_icon.png` (NEW badge) when `RecentActivityEntity.isRegistration` (the text contains "register"), else `recent_activity_pharmacy_icon.png`. Both are 24.spMin, as in the Figma. The API has no activity type yet, so the text decides.
+  - `RecentActivityModel`: item shape is `{id, userId, userName, activityType, createdDate}`. The entity keeps `userName`, `activityType` (`Registered` / `JobPosted` / `JobClosed`) and `createdDate` (as `createdAt`), and `RecentActivityWidget` builds the localized sentence (`recentActivityRegistered/JobPosted/JobClosed/Generic`, `{name}` placeholder). The time is shown with `timeAgo`, which returns an empty string for a missing or invalid date. Icons: `recent_activity_new_icon.png` when `isRegistration`, else `recent_activity_pharmacy_icon.png` (24.spMin).
 - **Quick Actions** section is shown again; the buttons now switch tabs (see "Quick actions navigation" below). The screen body is now a `SingleChildScrollView`.
 
 ## Pharmacy details: documents and PDF preview (update)
@@ -126,14 +126,14 @@ No automated tests exist for this module's Rate/Home cubits or screens today (re
 
 ## Pharmacy filters: All / Pending / Approved / Rejected-Blocked
 
-The chips are **All** (default, `l10n.rateFilterAll`), **Pending**, **Approved** and **Rejected/Blocked** (`l10n.pharmacyFilterPending/Approved/Rejected`). All shows every pharmacy, whatever its status. `PharmacyFilter.statuses` groups the API `verificationStatus` words under each chip, compared case-insensitively through `PharmacyStatus.isAnyOf`:
+The chips are **All** (default, `l10n.rateFilterAll`), **Pending**, **Approved** and **Rejected** (the chip label is just "Rejected"; it still covers blocked/suspended) (`l10n.pharmacyFilterPending/Approved/Rejected`). All shows every pharmacy, whatever its status. `PharmacyFilter.statuses` groups the API `verificationStatus` words under each chip, compared case-insensitively through `PharmacyStatus.isAnyOf`:
 
 | Chip | API words |
 | --- | --- |
 | All | any (also null) |
 | Pending | `pending` |
 | Approved | `verified`, `approved` |
-| Rejected/Blocked | `rejected`, `unverified`, `blocked`, `suspended` |
+| Rejected | `rejected`, `unverified`, `blocked`, `suspended` |
 
 Only "Pending" has been seen from the server. The other words are guesses, so each chip accepts several of them. A status that matches none of these appears only under All. `PharmacyEntity.isVerified` accepts `verified` or `approved`. Tests: `test/core/enums/pharmacy_filter_test.dart`.
 
@@ -153,3 +153,6 @@ The bottom nav highlights the new tab because it reads the same `_currentIndex`.
 ## Details screen Verify → done mark
 
 `PharmacyDetailsActionsWidget` shows `PharmacyDetailsVerifiedMarkWidget` (green tile, white `Icons.check_circle`, key `TestKeys.pharmacyDetailsVerifiedDoneMark`) in place of the Verify button when `PharmacyDetailsState.showVerifiedMark` is true, meaning `pharmacy.isVerified || isVerifyDone`. It replaces the old disabled "Verified" text label. When Verify succeeds, `PharmacyDetailsCubit.verify` sets `isVerifyDone`, waits `AppConstants.pharmacyVerifyDoneDelay` (800 ms) so the mark is seen, then pops `true`; it skips the pop if the cubit closed during the wait. `isBusy` includes `isVerifyDone`, and Reject is disabled while the mark shows. The button and mark sizes are in `PharmacyDetailsDimens` (`actionButtonHeight`, `actionButtonRadius`).
+
+
+**UI notes:** the Pharmacy and Users search fields use a white `fillColor` (Figma), and `HomeBottomNavBar` zeroes label font sizes so the icon-only bar isn't taller than the design.

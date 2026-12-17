@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../../core/constants/test_keys.dart';
 import '../../../../../../core/extensions/build_context_localizations.dart';
+import '../../../../../../core/themes/app_colors.dart';
 import '../../../../../../core/themes/app_text_style.dart';
 import '../../../../../../shared/presentation/widgets/app_text_field.dart';
 import '../cubit/doctors_cubit.dart';
@@ -36,6 +37,8 @@ class _DoctorsSearchBarWidgetState extends State<DoctorsSearchBarWidget> {
       labelStyle: AppTextStyles.medium12,
       hintText: context.l10n.searchHint,
       textInputAction: TextInputAction.search,
+      // Figma: white field background.
+      fillColor: AppColors.textWhite,
       onChanged: context.read<DoctorsCubit>().search,
     );
   }

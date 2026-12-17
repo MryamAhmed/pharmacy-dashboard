@@ -35,6 +35,13 @@ class HomeBottomNavBar extends StatelessWidget {
         onTap: onTap,
         type: BottomNavigationBarType.fixed,
         backgroundColor: AppColors.textWhite,
+        // Icon-only bar: labels are empty, but BottomNavigationBar still
+        // reserves their line height unless font sizes are zeroed — that was
+        // the oversized bar vs. Figma.
+        showSelectedLabels: false,
+        showUnselectedLabels: false,
+        selectedFontSize: 0,
+        unselectedFontSize: 0,
         items: [
           BottomNavigationBarItem(
             icon: Assets.images.icons.homeTabIcon.svg(

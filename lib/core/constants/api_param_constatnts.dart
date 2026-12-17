@@ -35,6 +35,10 @@ class ApiParamConstants {
   static const String revieweeId = 'revieweeId';
   static const String revieweeName = 'revieweeName';
   static const String createdAt = 'createdAt';
+  // GET Dashboard/GetRecent item keys.
+  static const String createdDate = 'createdDate';
+  static const String activityType = 'activityType';
+  static const String userName = 'userName';
   static const String exp = 'exp';
   static const String revieweeAddress = 'revieweeAddress';
 
