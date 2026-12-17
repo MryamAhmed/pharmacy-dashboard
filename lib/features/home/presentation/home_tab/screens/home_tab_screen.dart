@@ -9,12 +9,14 @@ import 'package:pharmacy_app/core/themes/app_colors.dart';
 import 'package:pharmacy_app/core/themes/app_text_style.dart';
 
 // Project imports:
-import '../../../../../core/constants/app_constants.dart';
 import '../../../../../core/constants/test_keys.dart';
 import '../../../../../core/enums/home_shell_tab.dart';
 import '../../../../../core/extensions/build_context_localizations.dart';
 import '../../../../../shared/presentation/widgets/app_scaffold.dart';
 import '../../../../../shared/presentation/widgets/app_skeleton.dart';
+import '../../../../../shared/presentation/cubit/general_cubit.dart';
+import '../../../../../shared/presentation/widgets/app_error_snack_bar.dart';
+import '../../../../../shared/presentation/widgets/app_error_view.dart';
 import '../../../domain/entities/home_summary_entity.dart';
 import '../cubit/home_tab_cubit.dart';
 import '../cubit/home_tab_state.dart';
@@ -38,18 +40,38 @@ class HomeTabScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final userName = context.select((GeneralCubit c) => c.state.userName);
     return AppScaffold(
-      key: const Key(TestKeys.homeTabPage),
+      key: const Key(TestKeys.homeTabScaffold),
       backgroundColor: AppColors.screenBackground,
       showAppBar: true,
-      appBarTitle: context.l10n.homeGreeting(
-        AppConstants.homePlaceholderUserName,
-      ),
+      // Signed-in user's name; plain "Hello" when it isn't known yet.
+      appBarTitle: userName == null || userName.trim().isEmpty
+          ? context.l10n.homeGreetingNoName
+          : context.l10n.homeGreeting(userName.trim()),
       appBarTitleStyle: AppTextStyles.bold22,
       showBackButton: false,
-      mobileBody: BlocBuilder<HomeTabCubit, HomeTabState>(
+      mobileBody: BlocConsumer<HomeTabCubit, HomeTabState>(
+        // A failed pull-to-refresh keeps the old data and says so once.
+        listenWhen: (previous, current) =>
+            previous.refreshError != current.refreshError &&
+            current.refreshError != null,
+        listener: (context, state) =>
+            showAppErrorSnackBar(context, state.refreshError!),
         builder: (context, state) {
-          if (state.isLoading) return const HomeTabSkeletonWidget();
+          // Summary failed and nothing to show → say so (with Retry) instead
+          // of showing all-zero counters. While retrying, show the skeleton.
+          final failed =
+              state.error != null && state.homeSummaryEntity == null;
+          if (state.isLoading || (failed && state.isRefreshing)) {
+            return const HomeTabSkeletonWidget();
+          }
+          if (failed) {
+            return AppErrorView(
+              error: state.error!,
+              onRetry: context.read<HomeTabCubit>().refresh,
+            );
+          }
           // Scrollable: 7 counter cards + quick actions + recent activity
           // no longer fit on short screens.
           return RefreshIndicator(

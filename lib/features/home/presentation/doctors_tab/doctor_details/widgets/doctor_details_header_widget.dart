@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 
+import '../../../../../../core/extensions/string_x.dart';
 import '../../../../../../core/constants/app_values.dart';
 import '../../../../../../core/constants/test_keys.dart';
 import '../../../../../../core/themes/app_text_style.dart';
@@ -23,7 +24,7 @@ class DoctorDetailsHeaderWidget extends StatelessWidget {
         const Gap(AppSpace.s4),
         AppText(
           key: const Key(TestKeys.doctorDetailsName),
-          text: doctor.username ?? '',
+          text: doctor.username.orUnnamed(context),
           style: AppTextStyles.bold16,
           textAlign: TextAlign.center,
         ),

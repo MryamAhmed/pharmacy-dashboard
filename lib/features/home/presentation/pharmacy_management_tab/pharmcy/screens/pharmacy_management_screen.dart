@@ -11,6 +11,7 @@ import '../../../../../../core/themes/app_colors.dart';
 import '../../../../../../core/themes/app_text_style.dart';
 import '../../../../../../shared/presentation/widgets/app_scaffold.dart';
 import '../../../../../../shared/presentation/widgets/app_text.dart';
+import '../../../../../../shared/presentation/widgets/app_error_view.dart';
 import '../cubit/pharmacy_cubit.dart';
 import '../cubit/pharmacy_states.dart';
 import '../widgets/pharmacy_list_skeleton_widget.dart';
@@ -26,7 +27,7 @@ class PharmacyManagementScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      key: const Key(TestKeys.homeTabPage),
+      key: const Key(TestKeys.pharmacyManagementScaffold),
       backgroundColor: AppColors.screenBackground,
       showAppBar: true,
       appBarTitle: context.l10n.pharmacyManagementTitle,
@@ -48,7 +49,16 @@ class PharmacyManagementScreen extends StatelessWidget {
           );
         },
         builder: (context, state) {
-          if (state.isLoading) return const PharmacyListSkeletonWidget();
+          final failed = state.error != null && state.pharmacies.isEmpty;
+          if (state.isLoading || (failed && state.isRefreshing)) {
+            return const PharmacyListSkeletonWidget();
+          }
+          if (failed) {
+            return AppErrorView(
+              error: state.error!,
+              onRetry: context.read<PharmacyCubit>().refresh,
+            );
+          }
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppPaddings.p24),
             child: PharmacyManagementListWidget(state: state),

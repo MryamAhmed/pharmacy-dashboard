@@ -5,6 +5,7 @@ import 'package:pharmacy_app/gen/assets.gen.dart';
 
 import '../../../../../core/constants/app_values.dart';
 import '../../../../../core/constants/test_keys.dart';
+import '../../../../../core/extensions/string_x.dart';
 import '../../../../../core/extensions/build_context_localizations.dart';
 import '../../../../../core/themes/app_text_style.dart';
 import '../../../../../core/utils/date_converter.dart';
@@ -22,7 +23,7 @@ class RecentActivityWidget extends StatelessWidget {
   /// Localized sentence for one activity, built from its type + user name.
   String _message(BuildContext context, RecentActivityEntity activity) {
     final l10n = context.l10n;
-    final name = activity.userName;
+    final name = activity.userName.orUnnamed(context);
     if (activity.isRegistration) return l10n.recentActivityRegistered(name);
     if (activity.isJobPosted) return l10n.recentActivityJobPosted(name);
     if (activity.isJobClosed) return l10n.recentActivityJobClosed(name);
@@ -59,7 +60,7 @@ class RecentActivityWidget extends StatelessWidget {
                       .image(width: 24.spMin, height: 24.spMin),
               itemKey: '${TestKeys.recentActivityItem}_$i',
               itemName: _message(context, activities[i]),
-              duration: timeAgo(activities[i].createdAt ?? ''),
+              duration: timeAgo(context.l10n, activities[i].createdAt ?? ''),
               durationKey: '${TestKeys.recentActivityDuration}_$i',
             ),
           ],

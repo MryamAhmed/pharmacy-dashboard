@@ -9,6 +9,7 @@ import '../../../../../../core/extensions/build_context_localizations.dart';
 import '../../../../../../core/themes/app_colors.dart';
 import '../../../../../../core/themes/app_text_style.dart';
 import '../../../../../../shared/presentation/widgets/app_button_widget.dart';
+import '../../../../../../shared/presentation/widgets/app_confirm_dialog.dart';
 import '../cubit/pharmacy_datails_cubit.dart';
 import '../cubit/pharmacy_details_states.dart';
 import 'pharmacy_details_verified_mark_widget.dart';
@@ -71,7 +72,17 @@ class PharmacyDetailsActionsWidget extends StatelessWidget {
                   // before the screen closes.
                   isEnabled: !state.isVerifying && !state.isVerifyDone,
                   isLoading: state.isRejecting,
-                  onPressed: cubit.reject,
+                  // Removing the verification is a big step — ask first.
+                  onPressed: () async {
+                    final l10n = context.l10n;
+                    final confirmed = await AppConfirmDialog.show(
+                      context,
+                      title: l10n.confirmPharmacyRejectTitle,
+                      message: l10n.confirmPharmacyRejectMessage,
+                      confirmText: l10n.pharmacyRejectButton,
+                    );
+                    if (confirmed) cubit.reject();
+                  },
                   backgroundColor: AppColors.rateRejectBackgroundColor,
                   style: AppTextStyles.bold12RateRejectTextColor,
                 ),

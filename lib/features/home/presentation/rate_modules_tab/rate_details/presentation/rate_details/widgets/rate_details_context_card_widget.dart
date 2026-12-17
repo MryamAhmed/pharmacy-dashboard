@@ -49,13 +49,7 @@ class RateDetailsContextCardWidget extends StatelessWidget {
                     '${(position == null || position.isEmpty) ? empty : position}',
                 style: AppTextStyles.regular12Hintstyle,
               ),
-              AppText(
-                key: const Key(TestKeys.rateDetailsShiftDateContext),
-                text:
-                    // Not in the reviews API.
-                    '${context.l10n.rateDetailsShiftDateLabel}: $empty',
-                style: AppTextStyles.regular12Hintstyle,
-              ),
+              // Shift date is hidden: the reviews API has no such field.
             ],
           ),
         ),

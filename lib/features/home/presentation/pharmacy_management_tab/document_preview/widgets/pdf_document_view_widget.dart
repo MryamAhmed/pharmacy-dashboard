@@ -32,7 +32,13 @@ class _PdfDocumentViewWidgetState extends State<PdfDocumentViewWidget> {
   /// the viewer shows its error message.
   static Future<PdfDocument> _openDocument(String source) {
     if (source.startsWith('data:')) {
-      return PdfDocument.openData(UriData.parse(source).contentAsBytes());
+      // Truncated / invalid base64 throws here — turn it into a failed
+      // future so the viewer's errorBuilder shows the message.
+      try {
+        return PdfDocument.openData(UriData.parse(source).contentAsBytes());
+      } catch (e) {
+        return Future.error(e);
+      }
     }
     return Future.error(
       const FormatException('Only data: URI PDFs can be opened'),

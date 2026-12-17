@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 import 'package:pharmacy_app/features/home/domain/entities/rate_entity.dart';
 
+import '../../../../../../../../core/extensions/string_x.dart';
 import '../../../../../../../../core/constants/app_values.dart';
 import '../../../../../../../../core/constants/test_keys.dart';
 import '../../../../../../../../core/themes/app_colors.dart';
@@ -49,7 +50,7 @@ class RateDetailsPharmacyCardWidget extends StatelessWidget {
           Expanded(
             child: AppText(
               key: const Key(TestKeys.rateDetailsPharmacyName),
-              text: name,
+              text: name.orUnnamed(context),
               style: AppTextStyles.bold14,
             ),
           ),

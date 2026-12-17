@@ -19,6 +19,10 @@ abstract class RateState with _$RateState {
 
     /// True while a pull-to-refresh refetch runs — the content shimmers.
     @Default(false) bool isRefreshing,
+
+    /// Set when a pull-to-refresh fails while old data is on screen — shown
+    /// once as a SnackBar.
+    AppError? refreshError,
     @Default([]) List<RateEntity> rates,
 
     /// Which star-rating bucket the tab row currently highlights.

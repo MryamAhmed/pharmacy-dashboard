@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 
+import '../../../../../../core/extensions/string_x.dart';
 import '../../../../../../core/constants/app_values.dart';
 import '../../../../../../core/constants/test_keys.dart';
 import '../../../../../../core/themes/app_colors.dart';
@@ -47,7 +48,7 @@ class DoctorCardWidget extends StatelessWidget {
                 children: [
                   AppText(
                     key: ValueKey('${TestKeys.doctorCardName}_${doctor.id}'),
-                    text: doctor.username ?? '',
+                    text: doctor.username.orUnnamed(context),
                     style: AppTextStyles.bold12,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

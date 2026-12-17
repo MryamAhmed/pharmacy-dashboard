@@ -42,12 +42,18 @@ class AppFilterTabChipWidget extends StatelessWidget {
           color: isSelected ? AppColors.primaryColor : AppColors.textWhite,
         ),
         child: Center(
-          child: AppText(
-            text: title,
-            style: AppTextStyles.bold10White.copyWith(
-              color: isSelected ? null : AppColors.primaryColor,
+          // Shrinks a long label (counts, Arabic) to fit the chip instead of
+          // cutting it off.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: AppText(
+              text: title,
+              style: AppTextStyles.bold10White.copyWith(
+                color: isSelected ? null : AppColors.primaryColor,
+              ),
+              textAlign: TextAlign.center,
+              maxLines: 1,
             ),
-            textAlign: TextAlign.center,
           ),
         ),
       ),

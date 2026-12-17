@@ -153,6 +153,9 @@ class PharmacyDetailsDimens {
 
   /// Corner radius of the Verify / Reject buttons and of the done mark.
   static const double actionButtonRadius = 8;
+
+  /// Corner radius of a document card's View button.
+  static const double documentViewButtonRadius = 10;
 }
 
 /// Dimensions for the splash screen.

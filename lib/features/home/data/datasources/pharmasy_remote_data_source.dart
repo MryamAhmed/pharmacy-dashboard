@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -34,24 +33,15 @@ class PharmasyRemoteDataSourceImpl implements PharmasyRemoteDataSource {
   @override
   Future<Either<Failure, List<PharmasyDataModel>>> getPharmasyData() {
     return callApiList(
-      request: () {
-        return _dioClientService.get(url: AppEndPoints.pharmacies);
-      },
-      mapItem: (Map<String, dynamic> data) {
-        // TEMP DEBUG: prints every item's real keys/values so they can be
-        // compared with the names PharmasyDataModel.fromJson reads. Long
-        // strings (base64 logo/taxCard) are shortened to keep the log usable.
-        debugPrint(
-          '[PharmacyDebug] item: ${data.map((k, v) => MapEntry(k, v is String && v.length > 80 ? '<${v.length} chars>' : v))}',
-        );
-        return PharmasyDataModel.fromJson(data);
-      },
+      request: () => _dioClientService.get(url: AppEndPoints.pharmacies),
+      mapItem: PharmasyDataModel.fromJson,
     );
   }
 
   // Both responses are `{ message, success, data: bool }`. `data` only echoes
   // the new verified flag, which the caller already knows, so a 2xx is
-  // treated as success and nothing is parsed (callApiNoData).
+  // checked against the expected flag by callApiNoData (a mismatch or
+  // `success: false` is a failure, not a done mark).
   // Both endpoints are PUT — POST returns 405 Method Not Allowed (checked
   // against the server: POST → 405, PUT → 401 without a token).
   @override
@@ -61,6 +51,8 @@ class PharmasyRemoteDataSourceImpl implements PharmasyRemoteDataSource {
         url: AppEndPoints.verifyPharmacy,
         queryParameters: {ApiParamConstants.pharmacyId: pharmacyId},
       ),
+      // `data` echoes the new verified flag; `false` means it was refused.
+      expectedData: true,
     );
   }
 
@@ -71,6 +63,7 @@ class PharmasyRemoteDataSourceImpl implements PharmasyRemoteDataSource {
         url: AppEndPoints.unverifyPharmacy,
         queryParameters: {ApiParamConstants.pharmacyId: pharmacyId},
       ),
+      expectedData: false,
     );
   }
 }

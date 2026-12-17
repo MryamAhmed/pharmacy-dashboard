@@ -89,6 +89,11 @@ class TestKeys {
   static const String doctorsCount = 'doctorsCount';
   static const String doctorsSearchField = 'doctorsSearchField';
   static const String pharmacySearchField = 'pharmacySearchField';
+  static const String errorViewMessage = 'errorViewMessage';
+  static const String confirmDialog = 'confirmDialog';
+  static const String confirmDialogConfirmButton = 'confirmDialogConfirmButton';
+  static const String confirmDialogCancelButton = 'confirmDialogCancelButton';
+  static const String errorViewRetryButton = 'errorViewRetryButton';
   static const String doctorsEmptyState = 'doctorsEmptyState';
   static const String doctorCardItem = 'doctorCardItem';
   static const String doctorCardName = 'doctorCardName';
@@ -167,6 +172,14 @@ class TestKeys {
   static const String pharmacyDetailsTab = 'pharmacyDetailsTab';
 
   static const String pharmacyDetailsPhoneNumber = 'pharmacyDetailsPhoneNumber';
+  // Unique keys for each tab's AppScaffold (they used to reuse homeTabPage /
+  // doctorsPage) and for the "Documents uploaded" headings.
+  static const String homeTabScaffold = 'homeTabScaffold';
+  static const String pharmacyManagementScaffold = 'pharmacyManagementScaffold';
+  static const String rateScaffold = 'rateScaffold';
+  static const String doctorsScaffold = 'doctorsScaffold';
+  static const String pharmacyDetailsDocumentsTitle =
+      'pharmacyDetailsDocumentsTitle';
   static const String pharmacyDetailsPhoneNumberValue =
       'pharmacyDetailsPhoneNumberValue';
   static const String pharmacyDetailsPharmacySection =

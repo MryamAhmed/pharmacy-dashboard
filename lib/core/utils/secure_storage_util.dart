@@ -46,6 +46,15 @@ class SecureStorageUtil {
   Future<void> deleteJWTAccessToken() =>
       _storage.delete(key: SecureStorageConstant.kJWTAccessToken);
 
+  Future<void> setUserName(String? name) =>
+      _storage.write(key: SecureStorageConstant.userName, value: name);
+
+  Future<String?> getUserName() =>
+      _storage.read(key: SecureStorageConstant.userName);
+
+  Future<void> deleteUserName() =>
+      _storage.delete(key: SecureStorageConstant.userName);
+
   Future<void> setPassword(String? password) =>
       _storage.write(key: SecureStorageConstant.userPassword, value: password);
 

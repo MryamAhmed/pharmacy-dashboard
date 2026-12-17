@@ -64,7 +64,7 @@ class PharmacyDocumentWidget extends StatelessWidget {
             onPressed: onViewPressed,
             width: 72.w,
             height: 36.h,
-            radius: 10,
+            radius: PharmacyDetailsDimens.documentViewButtonRadius.r,
             style: AppTextStyles.bold16White,
           ),
         ],

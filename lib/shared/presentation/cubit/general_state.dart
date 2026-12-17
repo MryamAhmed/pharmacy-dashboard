@@ -17,6 +17,10 @@ abstract class GeneralState with _$GeneralState {
     /// The persisted JWT access token, or null when signed out.
     String? token,
 
+    /// Signed-in user's display name (login response `username`), shown in
+    /// the Home greeting. Null until known.
+    String? userName,
+
     /// The active app locale. English is the default; Arabic is also
     /// supported.
     @Default(Locale('en')) Locale locale,

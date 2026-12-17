@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 
+import '../../../../../../core/extensions/string_x.dart';
 import '../../../../../../core/constants/app_values.dart';
 import '../../../../../../core/constants/test_keys.dart';
 import '../../../../../../core/themes/app_text_style.dart';
@@ -19,7 +20,8 @@ class PharmacyInfoTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = pharmacy.pharmacyName ?? '';
+    // Falls back to the owner's name, then "Unnamed" (never a blank title).
+    final name = pharmacy.displayName;
     final logo = pharmacy.logo;
     return Column(
       children: [
@@ -39,7 +41,7 @@ class PharmacyInfoTitle extends StatelessWidget {
         const Gap(AppSpace.s2),
         AppText(
           key: const ValueKey(TestKeys.pharmacyDetailsName),
-          text: name,
+          text: name.orUnnamed(context),
           style: AppTextStyles.bold12,
           textAlign: TextAlign.center,
         ),

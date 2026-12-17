@@ -26,26 +26,35 @@ class HomeTabCubit extends Cubit<HomeTabState> {
   Future<void> load() async {
     if (_started) return;
     _started = true;
-    await _load();
+    final ok = await _load();
+    // A failed first load must not lock the tab: re-opening it retries.
+    if (!ok) _started = false;
   }
 
   /// Pull-to-refresh: refetches without resetting `isLoading`, so the current
   /// content stays on screen (no skeleton flash) until the new data arrives.
   Future<void> refresh() async {
     // Shimmer the current content while the request runs.
-    emit(state.copyWith(isRefreshing: true));
-    await _load();
+    emit(state.copyWith(isRefreshing: true, refreshError: null));
+    final ok = await _load();
     if (isClosed) return;
+    // Failed but old data is still on screen → keep the data and tell the
+    // user (SnackBar) instead of silently looking up to date. With no data,
+    // `error` stays set and the screen shows the error view.
+    if (!ok && (state.homeSummaryEntity != null)) {
+      emit(state.copyWith(refreshError: state.error, error: null));
+    }
     emit(state.copyWith(isRefreshing: false));
   }
 
-  Future<void> _load() async {
+  /// Loads both requests. Returns false when the summary request failed.
+  Future<bool> _load() async {
     // Started together so the slower one doesn't delay the other.
     final summaryFuture = _getHomeSummaryUseCase();
     final activitiesFuture = _getRecentActivitiesUseCase();
 
     final summary = await summaryFuture;
-    if (isClosed) return;
+    if (isClosed) return false;
     summary.fold(
       (error) => emit(state.copyWith(isLoading: false, error: error)),
       (data) => emit(
@@ -54,7 +63,7 @@ class HomeTabCubit extends Cubit<HomeTabState> {
     );
 
     final activities = await activitiesFuture;
-    if (isClosed) return;
+    if (isClosed) return false;
     // A failed activity request just leaves the section empty — it must not
     // replace the counters with an error.
     activities.fold(
@@ -63,5 +72,6 @@ class HomeTabCubit extends Cubit<HomeTabState> {
         state.copyWith(recentActivities: data, isActivitiesLoading: false),
       ),
     );
+    return summary.isRight();
   }
 }

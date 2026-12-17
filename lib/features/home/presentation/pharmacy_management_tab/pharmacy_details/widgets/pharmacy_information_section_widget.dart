@@ -15,8 +15,9 @@ import 'pharmacy_document_widget.dart';
 /// Body shown under the "Pharmacy" tab: the tapped [pharmacy]'s own details
 /// plus its uploaded documents.
 ///
-/// Values come from `GET Dashboard/pharmacies`. Empty values and rows the
-/// API doesn't send yet (license) show `pharmacyDetailsEmptyValue` ("-").
+/// Values come from `GET Dashboard/pharmacies`. Empty values show
+/// `pharmacyDetailsEmptyValue` ("-"). License rows are hidden until the API
+/// sends them.
 class PharmacyInformationSectionWidget extends StatelessWidget {
   const PharmacyInformationSectionWidget({super.key, required this.pharmacy});
 
@@ -42,14 +43,9 @@ class PharmacyInformationSectionWidget extends StatelessWidget {
           value: orEmpty(pharmacy.pharmacyPhoneNumber),
         ),
         // License fields are not in the pharmacies response yet.
-        InformationWidget(
-          title: context.l10n.pharmacyDetailsLicenseExpiry,
-          value: empty,
-        ),
-        InformationWidget(
-          title: context.l10n.pharmacyDetailsLicenseNo,
-          value: empty,
-        ),
+        // License expiry / number rows are hidden: `Dashboard/pharmacies`
+        // has no such fields, so they could only ever show "-". Add them back
+        // when the API sends them.
         InformationWidget(
           title: context.l10n.pharmacyDetailsIndustry,
           value: orEmpty(pharmacy.industry),
@@ -63,7 +59,7 @@ class PharmacyInformationSectionWidget extends StatelessWidget {
           value: orEmpty(pharmacy.website),
         ),
         AppText(
-          key: const ValueKey(TestKeys.pharmacyDetailsPhoneNumberValue),
+          key: const ValueKey(TestKeys.pharmacyDetailsDocumentsTitle),
           text: context.l10n.pharmacyDetailsDocumentsUploaded,
           style: AppTextStyles.bold14,
           textAlign: TextAlign.start,
@@ -82,14 +78,8 @@ class PharmacyInformationSectionWidget extends StatelessWidget {
                   source: taxCard,
                 ),
         ),
-        const Gap(AppSpace.s8),
-        // The pharmacies response has no license field yet, so this View
-        // button stays disabled until the backend adds one.
-        PharmacyDocumentWidget(
-          key: const ValueKey('${TestKeys.pharmacyDetailsDocumentCard}_license'),
-          name: l10n.pharmacyDetailsPharmacyLicense,
-          onViewPressed: null,
-        ),
+        // The pharmacy-license card is hidden: the pharmacies response has no
+        // license file, so its View button could never be enabled.
       ],
     );
   }

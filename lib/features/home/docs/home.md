@@ -169,3 +169,37 @@ The bottom nav highlights the new tab because it reads the same `_currentIndex`.
 - **Verified mark vs. refresh:** `PharmacyState.verifiedIds` only bridges the refetch right after a Verify tap (`_load(keepVerified: true)`). Every other load, including pull-to-refresh, clears it, so a card shows the done mark only when the server's `verificationStatus` says so.
 - **Search:** both the Pharmacy and Users search boxes filter the loaded list on every keystroke (the API has no search parameter). `PharmacyState.query` + `PharmacyCubit.search` filter by pharmacy or owner name together with the selected status chip (`filteredPharmacy`); `DoctorsState.query` + `DoctorsCubit.search` filter doctors by name (`visibleDoctors`). Covered by `test/features/home/search_filter_test.dart`.
 - **Skeleton placeholder values** (dummy names, ids, counters, item counts, activity types) live in `SkeletonConstants` in `lib/core/constants/app_constants.dart`, not in the skeleton widgets.
+
+## QA fixes (Highest bugs)
+
+- **Pharmacy card:** shows the real `logo` / `displayName` / `address` / owner name (`pharmacyOwnerLabel`); no time label (the API has none). `PharmacyEntity.displayName` falls back to the owner name.
+- **Rate details:** the placeholder "previous ratings" line was removed until the API provides that data.
+- **`callApiNoData`:** `success:false` and a `data` flag that contradicts `expectedData` (verify → true, unverify → false) are failures with the server message. Bodies without a `success` key still count as success.
+- **Load errors:** `AppErrorView` (message + Retry) replaces empty / zero content when the first load fails on Home, Pharmacy, Rate and Users; Retry calls the cubit's `refresh()` and shows the skeleton meanwhile.
+- Full audit and remaining bugs: `docs/qa_report.md`.
+- **Home counters:** the 5th card is Reviews (`totalReviews`); it used to repeat Active Jobs.
+
+## QA fixes (High bugs)
+
+- **Owner ID document:** read from the API key `ownerIdNumber` (`ApiParamConstants.ownerNationalId`).
+- **Rate card:** "for {revieweeName}".
+- **Confirmation:** `AppConfirmDialog` is shown before Delete user, Reject Rating and Reject pharmacy; the action runs only when confirmed.
+- **Broken images/PDFs:** `AppCachedImage` falls back to the placeholder for an invalid `data:` URI; the PDF viewer shows its error message.
+
+
+## QA fixes (Medium and Low bugs)
+
+Full list and reasoning: [docs/qa_report.md](../../../../docs/qa_report.md).
+
+- **Refresh and retry:** each tab cubit's `_load()` returns `bool`. `load()` resets `_started` on failure so re-opening the tab retries. `refresh()` keeps old data on failure and emits `refreshError` (`HomeTabState`, `RateState`, `DoctorsState`) or `actionError` (Pharmacy); screens show it through `showAppErrorSnackBar` (`shared/presentation/widgets/app_error_snack_bar.dart`). `openRateDetails` / `openDoctorDetails` / `openPharmacyDetails` ignore a second tap while a details screen is open.
+- **Greeting:** `GeneralState.userName` is saved on login (`GeneralCubit.setUserName`, secure storage key `SecureStorageConstant.userName`), restored with the token, and cleared on logout. Home shows `homeGreeting(name)` or `homeGreetingNoName`.
+- **Time ago:** `timeAgo(AppLocalizations, String)` in `core/utils/date_converter.dart` returns localized text (`timeAgo*` keys) and "just now" for future dates. Dates are still parsed as local time (UTC question is open with the backend).
+- **Stars:** `AppRatingStars` (clamps 0-5) is used by the rate card, rate details and doctor rating item.
+- **Names and gender:** `NullableStringX.orUnnamed(context)` and `genderLabel(context)` in `core/extensions/string_x.dart`.
+- **Hidden until the API sends them:** license expiry, license number, license document card (pharmacy details) and shift date (rate details).
+- **Misc:** filter chip labels scale down (`FittedBox`); bottom-nav items have localized tooltips; unique scaffold test keys per tab (`homeTabScaffold`, `pharmacyManagementScaffold`, `rateScaffold`, `doctorsScaffold`); `DioClientService.cancelAllRequests` renews its `CancelToken`; removed `RateTabItemWidget` and all pharmacy debug logs.
+- **Tests:** `test/core/utils/date_converter_test.dart`, `test/core/extensions/string_x_test.dart`, `test/shared/presentation/app_rating_stars_test.dart`, `test/features/home/presentation/rate_cubit_test.dart`.
+
+## Test suite (full app)
+
+`test/` mirrors `lib/`: `core/`, `shared/` (models, network, cubits, every shared widget), `features/auth`, `features/splash`, and `features/home/{data,domain,presentation}` (models, data sources, repositories, entities, use cases, all cubits, all screens and the main widgets). Shared helpers: `test/helpers/test_host.dart`, `mocks/*` (mocktail) and `fixtures/*`. Home presentation tests call `loadTestFonts()` (DM Sans) so layouts match the real font. Run with `.fvm/versions/3.41.6/bin/flutter test`. 102 test files, 849 passing, 2 skipped (known bugs, see below).

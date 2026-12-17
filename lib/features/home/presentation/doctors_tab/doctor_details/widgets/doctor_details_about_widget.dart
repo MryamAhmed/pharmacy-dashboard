@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../../../core/constants/app_values.dart';
 import '../../../../../../core/constants/test_keys.dart';
+import '../../../../../../core/extensions/string_x.dart';
 import '../../../../../../core/extensions/build_context_localizations.dart';
 import '../../../../../../core/themes/app_text_style.dart';
 import '../../../../../../shared/presentation/widgets/app_text.dart';
@@ -54,7 +55,7 @@ class DoctorDetailsAboutWidget extends StatelessWidget {
         ),
         InformationWidget(
           title: l10n.doctorDetailsGender,
-          value: orEmpty(doctor.gender),
+          value: orEmpty(doctor.gender.genderLabel(context)),
         ),
         InformationWidget(
           title: l10n.doctorDetailsNationality,

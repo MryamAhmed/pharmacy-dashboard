@@ -65,6 +65,14 @@ class PharmacyEntity {
   // there is no `licenseDocument`; the license row's View button is
   // disabled.
 
+  /// Name to show on cards: the pharmacy name, else the owner's name (the API
+  /// sends `pharmacyName: null` for some pharmacies), else empty.
+  String get displayName {
+    final name = pharmacyName?.trim() ?? '';
+    if (name.isNotEmpty) return name;
+    return ownerName?.trim() ?? '';
+  }
+
   /// A value is a usable document only when it is an inline `data:` URI or
   /// an http(s) link. Anything else (plain text, an ID number) is ignored,
   /// so the preview screen is never handed something it can't open.

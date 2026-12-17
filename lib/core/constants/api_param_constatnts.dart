@@ -81,5 +81,7 @@ class ApiParamConstants {
   static const String ownerSpecification = 'ownerSpecification';
   static const String ownerDateOfBirth = 'ownerDateOfBirth';
   static const String ownerGender = 'ownerGender';
-  static const String ownerNationalId = 'ownerNationalId';
+  // The API's key is `ownerIdNumber` (seen in the real response); the old
+  // 'ownerNationalId' never existed, so the owner ID document never loaded.
+  static const String ownerNationalId = 'ownerIdNumber';
 }

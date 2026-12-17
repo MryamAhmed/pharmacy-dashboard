@@ -19,6 +19,9 @@ class DoctorsCubit extends Cubit<DoctorsState> {
   final GetDoctorsUseCase _getDoctorsUseCase;
   final GoRouter _goRouter;
 
+  /// True while a details screen is open (ignores repeat taps).
+  bool _isOpeningDetails = false;
+
   /// Set once [load] has run, so revisiting the tab never refetches.
   bool _started = false;
 
@@ -27,29 +30,39 @@ class DoctorsCubit extends Cubit<DoctorsState> {
   Future<void> load() async {
     if (_started) return;
     _started = true;
-    await _load();
+    final ok = await _load();
+    // A failed first load must not lock the tab: re-opening it retries.
+    if (!ok) _started = false;
   }
 
   /// Pull-to-refresh: refetches without resetting `isLoading`, so the current
   /// content stays on screen (no skeleton flash) until the new data arrives.
   Future<void> refresh() async {
     // Shimmer the current content while the request runs.
-    emit(state.copyWith(isRefreshing: true));
-    await _load();
+    emit(state.copyWith(isRefreshing: true, refreshError: null));
+    final ok = await _load();
     if (isClosed) return;
+    // Failed but old data is still on screen → keep the data and tell the
+    // user (SnackBar) instead of silently looking up to date. With no data,
+    // `error` stays set and the screen shows the error view.
+    if (!ok && (state.doctors.isNotEmpty)) {
+      emit(state.copyWith(refreshError: state.error, error: null));
+    }
     emit(state.copyWith(isRefreshing: false));
   }
 
   /// Fetches the list. Also used to refresh after a block — it doesn't set
   /// `isLoading`, so a refresh doesn't flash a full-screen spinner.
-  Future<void> _load() async {
+  /// Returns false when the request failed.
+  Future<bool> _load() async {
     final result = await _getDoctorsUseCase();
-    if (isClosed) return;
+    if (isClosed) return false;
     result.fold(
       (error) => emit(state.copyWith(isLoading: false, error: error)),
       (doctors) =>
           emit(state.copyWith(isLoading: false, doctors: doctors, error: null)),
     );
+    return result.isRight();
   }
 
   /// Search box changed.
@@ -63,10 +76,14 @@ class DoctorsCubit extends Cubit<DoctorsState> {
   /// card stay visible. The list is then refetched in the background to stay
   /// in sync with the server.
   Future<void> openDoctorDetails(DoctorEntity doctor) async {
+    // A fast double tap must not push the details screen twice.
+    if (_isOpeningDetails) return;
+    _isOpeningDetails = true;
     final changed = await _goRouter.pushNamed<bool>(
       AppRouteNames.doctorDetails,
       extra: doctor,
     );
+    _isOpeningDetails = false;
     if (isClosed || changed != true) return;
     emit(
       state.copyWith(

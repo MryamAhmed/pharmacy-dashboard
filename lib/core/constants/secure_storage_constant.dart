@@ -6,4 +6,5 @@ class SecureStorageConstant {
   static const String kJWTAccessToken = 'jwt_access_token';
   static const String onboardingCompleted = 'onboarding_completed';
   static const String userPassword = 'user_password';
+  static const String userName = 'user_name';
 }

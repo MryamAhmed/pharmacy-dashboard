@@ -5,6 +5,7 @@ import 'package:pharmacy_app/gen/assets.gen.dart';
 
 // Project imports:
 import '../../../../../core/constants/test_keys.dart';
+import '../../../../../core/extensions/build_context_localizations.dart';
 import '../../../../../core/themes/app_colors.dart';
 
 /// Bottom navigation bar for [HomeShellScreen]'s four tabs.
@@ -64,6 +65,8 @@ class HomeBottomNavBar extends StatelessWidget {
               ),
             ),
             label: '',
+            // Icon-only bar: the tooltip is also what screen readers announce.
+            tooltip: context.l10n.navHome,
           ),
           BottomNavigationBarItem(
             icon: Assets.images.icons.pharmacyTabIcon.svg(
@@ -86,6 +89,8 @@ class HomeBottomNavBar extends StatelessWidget {
               ),
             ),
             label: '',
+            // Icon-only bar: the tooltip is also what screen readers announce.
+            tooltip: context.l10n.navPharmacy,
           ),
           BottomNavigationBarItem(
             icon: Assets.images.icons.rateTabIcon.svg(
@@ -108,6 +113,8 @@ class HomeBottomNavBar extends StatelessWidget {
               ),
             ),
             label: '',
+            // Icon-only bar: the tooltip is also what screen readers announce.
+            tooltip: context.l10n.navRate,
           ),
           // Users (profile) tab — 4th, matching HomeShellScreen's _tabs.
           BottomNavigationBarItem(
@@ -131,6 +138,8 @@ class HomeBottomNavBar extends StatelessWidget {
               ),
             ),
             label: '',
+            // Icon-only bar: the tooltip is also what screen readers announce.
+            tooltip: context.l10n.navUsers,
           ),
         ],
       ),

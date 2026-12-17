@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../../../core/constants/app_values.dart';
 import '../../../../../../core/constants/test_keys.dart';
+import '../../../../../../core/extensions/string_x.dart';
 import '../../../../../../core/extensions/build_context_localizations.dart';
 import '../../../../../../core/themes/app_text_style.dart';
 import '../../../../../../shared/presentation/widgets/app_text.dart';
@@ -71,10 +72,10 @@ class OwnerInformationSectionWidget extends StatelessWidget {
         ),
         InformationWidget(
           title: l10n.pharmacyDetailsGender,
-          value: orEmpty(pharmacy.ownerGender),
+          value: orEmpty(pharmacy.ownerGender.genderLabel(context)),
         ),
         AppText(
-          key: const ValueKey(TestKeys.pharmacyDetailsPhoneNumberValue),
+          key: const ValueKey(TestKeys.pharmacyDetailsDocumentsTitle),
           text: l10n.pharmacyDetailsDocumentsUploaded,
           style: AppTextStyles.bold14,
           textAlign: TextAlign.start,

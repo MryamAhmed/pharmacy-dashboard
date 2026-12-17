@@ -84,6 +84,10 @@ class LoginCubit extends Cubit<LoginState> {
             response.token,
             rememberMe: state.rememberMe,
           );
+          await generalCubit.setUserName(
+            response.username,
+            rememberMe: state.rememberMe,
+          );
           if (isClosed) return;
           emit(state.copyWith(isSubmitting: false));
           // Drops login (and any prior auth screens) from history so the back

@@ -8,6 +8,7 @@ import '../../../../../../../../core/extensions/build_context_localizations.dart
 import '../../../../../../../../core/themes/app_colors.dart';
 import '../../../../../../../../core/themes/app_text_style.dart';
 import '../../../../../../../../shared/presentation/widgets/app_button_widget.dart';
+import '../../../../../../../../shared/presentation/widgets/app_confirm_dialog.dart';
 import '../cubit/rate_details_cubit.dart';
 import '../cubit/rate_details_state.dart';
 
@@ -45,7 +46,18 @@ class RateDetailsBottomNavigatorsWidget extends StatelessWidget {
             key: const ValueKey(TestKeys.rateDetailsButtonLabel),
             text: context.l10n.rateDetailsRejectButton,
             isLoading: state.isDeleting,
-            onPressed: () => context.read<RateDetailsCubit>().deleteRate(),
+            // Deleting a review is permanent — ask first.
+            onPressed: () async {
+              final cubit = context.read<RateDetailsCubit>();
+              final l10n = context.l10n;
+              final confirmed = await AppConfirmDialog.show(
+                context,
+                title: l10n.confirmRateDeleteTitle,
+                message: l10n.confirmRateDeleteMessage,
+                confirmText: l10n.rateDetailsRejectButton,
+              );
+              if (confirmed) cubit.deleteRate();
+            },
             backgroundColor: backgroundColor,
             style: rejectedColor
                 ? AppTextStyles.bold12RateRejectTextColor

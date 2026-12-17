@@ -90,7 +90,7 @@ class DioClientService {
   }
 
   late final Dio _dio;
-  final CancelToken _cancelToken = CancelToken();
+  CancelToken _cancelToken = CancelToken();
 
   /// The underlying configured [Dio].
   Dio get dio => _dio;
@@ -176,5 +176,8 @@ class DioClientService {
 
   void cancelAllRequests({Object? reason}) {
     _cancelToken.cancel(reason);
+    // A cancelled token stays cancelled — without a fresh one every later
+    // request would fail immediately.
+    _cancelToken = CancelToken();
   }
 }

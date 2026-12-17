@@ -1,34 +1,38 @@
-/// Formats an ISO-8601 date string as a relative "time ago" label.
+import '../../l10n/app_localizations.dart';
+
+/// Formats an ISO-8601 date string as a localized relative "time ago" label.
 ///
-/// Returns an empty string when [dateString] is empty or unparseable (e.g. the
-/// API sent a null `createdAt`), so callers never crash while building UI.
-String timeAgo(String dateString) {
+/// - Empty / unparseable input (e.g. the API sent a null `createdAt`) returns
+///   an empty string, so callers never crash while building UI.
+/// - A timestamp slightly in the future (server clock ahead of the phone)
+///   counts as "just now" instead of printing a negative number.
+String timeAgo(AppLocalizations l10n, String dateString) {
   // `tryParse` avoids the FormatException that `parse` throws on bad input.
   final date = DateTime.tryParse(dateString);
   if (date == null) return '';
   final difference = DateTime.now().difference(date);
 
+  if (difference.isNegative) return l10n.timeAgoJustNow;
+
   if (difference.inSeconds < 60) {
-    return '${difference.inSeconds} sec ago';
+    return l10n.timeAgoSeconds(difference.inSeconds);
   }
 
   if (difference.inMinutes < 60) {
-    return '${difference.inMinutes} min ago';
+    return l10n.timeAgoMinutes(difference.inMinutes);
   }
 
   if (difference.inHours < 24) {
-    return '${difference.inHours} h ago';
+    return l10n.timeAgoHours(difference.inHours);
   }
 
   if (difference.inDays < 30) {
-    return '${difference.inDays} d ago';
+    return l10n.timeAgoDays(difference.inDays);
   }
 
   if (difference.inDays < 365) {
-    final months = difference.inDays ~/ 30;
-    return '$months ${months == 1 ? 'month' : 'months'} ago';
+    return l10n.timeAgoMonths(difference.inDays ~/ 30);
   }
 
-  final years = difference.inDays ~/ 365;
-  return '$years ${years == 1 ? 'year' : 'years'} ago';
+  return l10n.timeAgoYears(difference.inDays ~/ 365);
 }

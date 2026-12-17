@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:pharmacy_app/features/home/domain/entities/rate_entity.dart';
 
+import '../../../../../../../../core/utils/date_converter.dart';
 import '../../../../../../../../core/constants/app_values.dart';
 import '../../../../../../../../core/constants/test_keys.dart';
 import '../../../../../../../../core/extensions/build_context_localizations.dart';
@@ -27,7 +28,10 @@ class RateDetailsPendingWidget extends StatelessWidget {
       ),
       child: AppText(
         key: const Key(TestKeys.rateDetailsDate),
-        text: context.l10n.rateDetailsPendingApproval(rate.createdAt ?? ''),
+        text: context.l10n.rateDetailsPendingApproval(
+          // Relative time instead of the raw ISO timestamp.
+          timeAgo(context.l10n, rate.createdAt ?? ''),
+        ),
         style: AppTextStyles.regular12DashboardItem3Color,
       ),
     );

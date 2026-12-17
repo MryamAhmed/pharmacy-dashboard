@@ -47,14 +47,23 @@ class AppCachedImage extends StatelessWidget {
   /// Upper bound for [_dataUriBytes] so it can't grow forever.
   static const int _maxCachedDataUris = 50;
 
-  static Uint8List _bytesFor(String dataUri) {
+  /// Decoded bytes for [dataUri], or null when it is malformed / truncated
+  /// base64 — the caller then shows the placeholder instead of letting the
+  /// exception crash the screen while building.
+  static Uint8List? _bytesFor(String dataUri) {
     final cached = _dataUriBytes[dataUri];
     if (cached != null) return cached;
+    final Uint8List bytes;
+    try {
+      bytes = UriData.parse(dataUri).contentAsBytes();
+    } catch (_) {
+      return null;
+    }
     if (_dataUriBytes.length >= _maxCachedDataUris) {
       // Drop the oldest entry (maps keep insertion order).
       _dataUriBytes.remove(_dataUriBytes.keys.first);
     }
-    return _dataUriBytes[dataUri] = UriData.parse(dataUri).contentAsBytes();
+    return _dataUriBytes[dataUri] = bytes;
   }
 
   @override
@@ -65,20 +74,27 @@ class AppCachedImage extends StatelessWidget {
     final pixelRatio = MediaQuery.devicePixelRatioOf(context);
     final cacheWidth = width == null ? null : (width! * pixelRatio).round();
 
+    // Decoded once here; null for a malformed data URI.
+    final dataBytes = (url != null && url.startsWith('data:'))
+        ? _bytesFor(url)
+        : null;
+
     final Widget image = (url == null || url.isEmpty)
         ? AppImagePlaceholder(width: width, height: height)
         // Inline image: decode the base64 payload instead of fetching it.
         : url.startsWith('data:')
-        ? Image.memory(
-            _bytesFor(url),
-            width: width,
-            height: height,
-            fit: fit,
-            cacheWidth: cacheWidth,
-            gaplessPlayback: true,
-            errorBuilder: (context, _, __) =>
-                AppImagePlaceholder(width: width, height: height),
-          )
+        ? (dataBytes == null
+              ? AppImagePlaceholder(width: width, height: height)
+              : Image.memory(
+                  dataBytes,
+                  width: width,
+                  height: height,
+                  fit: fit,
+                  cacheWidth: cacheWidth,
+                  gaplessPlayback: true,
+                  errorBuilder: (context, _, __) =>
+                      AppImagePlaceholder(width: width, height: height),
+                ))
         : CachedNetworkImage(
             imageUrl: url,
             width: width,

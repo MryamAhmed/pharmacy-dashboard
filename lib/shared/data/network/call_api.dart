@@ -5,17 +5,6 @@ import 'package:fpdart/fpdart.dart';
 // Project imports:
 import '../models/failure.dart';
 
-bool _isSuccess(
-  int status,
-  dynamic body, [
-  bool Function(dynamic data)? dataCheck,
-]) =>
-    status >= 200 &&
-    status < 300 &&
-    // body is Map<String, dynamic> &&
-    // body['success'] == true &&
-    (dataCheck == null || dataCheck(body['data']));
-
 /// Wraps a Dio request that returns a single object payload.
 ///
 /// Supports two response shapes:
@@ -89,17 +78,41 @@ Future<Either<Failure, List<T>>> callApiList<T>({
 
 /// Wraps a Dio request whose response payload has no data to parse.
 ///
-/// The expected response shape is:
-/// `{ "success": true }`
+/// A 2xx counts as success **unless** the server says otherwise:
+/// - the body is a map with `"success": false` → failure carrying the
+///   server's `message`;
+/// - [expectedData] is given and the body's `data` is a bool that differs
+///   from it (e.g. verify answers `data: true`, unverify `data: false`) →
+///   the server did not apply the change, so it is a failure too.
+///
+/// A body with no `success` key (empty / 204 / other shapes) is still
+/// accepted, so endpoints whose exact reply is unknown keep working.
 Future<Either<Failure, Unit>> callApiNoData({
   required Future<Response<dynamic>> Function() request,
+  bool? expectedData,
 }) async {
   try {
     final response = await request();
     final status = response.statusCode ?? 0;
     final body = response.data;
-    if (!_isSuccess(status, body)) {
+    if (status < 200 || status >= 300) {
       return Left(Failure.fromResponse(response));
+    }
+    if (body is Map<String, dynamic>) {
+      // `success: false` → Failure.fromResponse reads the server's message.
+      if (body['success'] == false) {
+        return Left(Failure.fromResponse(response));
+      }
+      final data = body['data'];
+      if (expectedData != null && data is bool && data != expectedData) {
+        final message = body['message'];
+        return Left(
+          Failure(
+            statusCode: status,
+            message: message is String ? message : null,
+          ),
+        );
+      }
     }
     return const Right(unit);
   } catch (e) {

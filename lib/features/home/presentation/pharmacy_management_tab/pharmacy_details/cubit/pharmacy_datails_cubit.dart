@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:injectable/injectable.dart';
@@ -7,7 +6,6 @@ import '../../../../../../core/constants/app_constants.dart';
 import '../../../../../../core/enums/pharmacy_details_tab.dart';
 import '../../../../../../core/router/app_routes.dart';
 import '../../document_preview/document_preview_args.dart';
-import '../../../../../../shared/domain/entities/app_error.dart';
 import '../../../../domain/entities/pharmacy_entity.dart';
 import '../../../../domain/usecases/unverify_pharmacy_usecase.dart';
 import '../../../../domain/usecases/verify_pharmacy_usecase.dart';
@@ -59,8 +57,6 @@ class PharmacyDetailsCubit extends Cubit<PharmacyDetailsState> {
   /// ([PharmacyCubit.openPharmacyDetails]) refetches.
   Future<void> verify() async {
     final id = state.pharmacy.id;
-    // TEMP DEBUG: a null id means the tap returns without sending anything.
-    debugPrint('[PharmacyDebug] details verify tapped: id=$id');
     if (state.isBusy || id == null) return;
 
     emit(state.copyWith(isVerifying: true, error: null));
@@ -70,7 +66,6 @@ class PharmacyDetailsCubit extends Cubit<PharmacyDetailsState> {
     // Awaited so verify() finishes only after the done-mark delay and pop.
     await result.fold<Future<void>>(
       (error) async {
-        _logFailure('verify', error);
         emit(state.copyWith(isVerifying: false, error: error));
       },
       (_) async {
@@ -86,8 +81,6 @@ class PharmacyDetailsCubit extends Cubit<PharmacyDetailsState> {
   /// Reject button → `Dashboard/unverify`. Same flow as [verify].
   Future<void> reject() async {
     final id = state.pharmacy.id;
-    // TEMP DEBUG: a null id means the tap returns without sending anything.
-    debugPrint('[PharmacyDebug] details reject tapped: id=$id');
     if (state.isBusy || id == null) return;
 
     emit(state.copyWith(isRejecting: true, error: null));
@@ -96,7 +89,6 @@ class PharmacyDetailsCubit extends Cubit<PharmacyDetailsState> {
 
     result.fold(
       (error) {
-        _logFailure('reject', error);
         emit(state.copyWith(isRejecting: false, error: error));
       },
       (_) {
@@ -106,9 +98,4 @@ class PharmacyDetailsCubit extends Cubit<PharmacyDetailsState> {
     );
   }
 
-  // TEMP DEBUG: prints why a verify/reject request failed.
-  void _logFailure(String action, AppError error) => debugPrint(
-    '[PharmacyDebug] details $action FAILED: status=${error.statusCode} '
-    'code=${error.code} message=${error.message}',
-  );
 }

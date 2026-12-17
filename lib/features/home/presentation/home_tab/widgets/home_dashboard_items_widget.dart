@@ -67,16 +67,18 @@ class HomeDashboardItemsWidget extends StatelessWidget {
           ],
         ),
         const Gap(AppSpace.s8),
-        // New cards — same colors as cards 1, 2 and 3.
+        // Cards 5-7 reuse the colors of cards 1, 2 and 3.
         Row(
           children: [
             Expanded(
               child: HomeDashboardItemWidget(
                 itemColor: AppColors.primaryColor,
                 titleKey: TestKeys.homeDashboardTitle5,
-                subTitle: l10n.homeDashboardActiveJobsSubtitle,
+                // Was a second "Active Jobs" card (duplicate of card 2); the
+                // API's `totalReviews` was never shown.
+                subTitle: l10n.homeDashboardReviewsSubtitle,
                 subTitleKey: TestKeys.homeDashboardSubTitle5,
-                title: homeSummaryEntity.totalActiveJobs.toString(),
+                title: homeSummaryEntity.totalReviews.toString(),
               ),
             ),
             const Gap(AppSpace.s12),

@@ -57,7 +57,7 @@ class RateDetailsUserCardWidget extends StatelessWidget {
                   children: [
                     AppText(
                       key: const Key(TestKeys.rateDetailsUserName),
-                      text: name,
+                      text: name.orUnnamed(context),
                       style: AppTextStyles.bold14,
                     ),
                     if (subtitle.isNotEmpty)

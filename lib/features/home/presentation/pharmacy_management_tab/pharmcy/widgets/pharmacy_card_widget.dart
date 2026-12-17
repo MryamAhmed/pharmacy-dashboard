@@ -7,6 +7,7 @@ import 'package:pharmacy_app/features/home/domain/entities/pharmacy_entity.dart'
 
 // Project imports:
 import '../../../../../../../core/constants/app_values.dart';
+import '../../../../../../core/extensions/string_x.dart';
 import '../../../../../../core/extensions/build_context_localizations.dart';
 import '../../../../../../../core/themes/app_colors.dart';
 import '../../../../../../../core/themes/app_text_style.dart';
@@ -15,6 +16,7 @@ import '../../../../../../../shared/presentation/widgets/app_text.dart';
 import '../../../../../../core/constants/test_keys.dart';
 import '../../../rate_modules_tab/rate/widgets/text_avatar_widget.dart'
     show TextAvatarWidget;
+import '../../../../../../shared/presentation/widgets/app_cached_image.dart';
 import '../cubit/pharmacy_cubit.dart';
 import 'pharmacy_verified_mark_widget.dart';
 
@@ -50,7 +52,21 @@ class PharmacyCardWidget extends StatelessWidget {
               width: double.infinity,
               child: Row(
                 children: [
-                  const TextAvatarWidget(title: "b"),
+                  // Real logo when the API sends one, else the first letter
+                  // of the name.
+                  if (pharmacy.logo != null && pharmacy.logo!.isNotEmpty)
+                    AppCachedImage(
+                      imageUrl: pharmacy.logo,
+                      width: 40.spMin,
+                      height: 40.spMin,
+                      borderRadius: BorderRadius.circular(20.r),
+                    )
+                  else
+                    TextAvatarWidget(
+                      title: pharmacy.displayName.isEmpty
+                          ? ''
+                          : pharmacy.displayName[0].toUpperCase(),
+                    ),
                   const Gap(AppSpace.s12),
                   Expanded(
                     child: Column(
@@ -62,7 +78,7 @@ class PharmacyCardWidget extends StatelessWidget {
                               flex: 3,
                               child: AppText(
                                 key: const ValueKey(TestKeys.pharmacyName),
-                                text: pharmacy.pharmacyName ?? '',
+                                text: pharmacy.displayName.orUnnamed(context),
                                 style: AppTextStyles.bold12,
                                 textAlign: TextAlign.start,
                               ),
@@ -94,7 +110,7 @@ class PharmacyCardWidget extends StatelessWidget {
                         ),
                         AppText(
                           key: const ValueKey(TestKeys.pharmacyLocation),
-                          text: "Rod El Farag",
+                          text: pharmacy.address ?? '',
                           style: AppTextStyles.regular10Hintstyle,
                           textAlign: TextAlign.start,
                         ),
@@ -102,23 +118,19 @@ class PharmacyCardWidget extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Expanded(
-                              flex: 3,
                               child: AppText(
                                 key: const ValueKey(TestKeys.pharmacyOwner),
-                                text: "Owner: Hassan Mahmoud",
+                                text: context.l10n.pharmacyOwnerLabel(
+                                  pharmacy.ownerName ?? '',
+                                ),
                                 style: AppTextStyles.regular10Hintstyle,
                                 textAlign: TextAlign.start,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            Expanded(
-                              flex: 1,
-                              child: AppText(
-                                key: const ValueKey(TestKeys.pharmacyTime),
-                                text: "2h ago",
-                                style: AppTextStyles.regular10Hintstyle,
-                                textAlign: TextAlign.center,
-                              ),
-                            ),
+                            // No time: `Dashboard/pharmacies` sends no created
+                            // date, so the old hardcoded "2h ago" was removed.
                           ],
                         ),
                       ],

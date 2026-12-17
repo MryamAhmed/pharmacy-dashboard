@@ -4,9 +4,11 @@ import 'package:gap/gap.dart';
 
 import '../../../../../../core/constants/app_values.dart';
 import '../../../../../../core/constants/test_keys.dart';
+import '../../../../../../core/extensions/build_context_localizations.dart';
 import '../../../../../../core/themes/app_colors.dart';
 import '../../../../../../core/themes/app_text_style.dart';
 import '../../../../../../core/utils/date_converter.dart';
+import '../../../../../../shared/presentation/widgets/app_rating_stars.dart';
 import '../../../../../../shared/presentation/widgets/app_text.dart';
 import '../../../../domain/entities/rate_entity.dart';
 
@@ -46,13 +48,13 @@ class DoctorRatingItemWidget extends StatelessWidget {
                 ),
               ),
               AppText(
-                text: timeAgo(rate.createdAt ?? ''),
+                text: timeAgo(context.l10n, rate.createdAt ?? ''),
                 style: AppTextStyles.regular10Hintstyle,
               ),
             ],
           ),
-          AppText(
-            text: List.filled(rate.rate ?? 0, '★').join(' '),
+          AppRatingStars(
+            rate: rate.rate,
             style: AppTextStyles.regular14RateStarsColor,
           ),
           if (rate.comment?.isNotEmpty ?? false) ...[

@@ -6,6 +6,7 @@ import '../../../../../../../../core/constants/app_values.dart';
 import '../../../../../../../../core/constants/test_keys.dart';
 import '../../../../../../../../core/extensions/build_context_localizations.dart';
 import '../../../../../../../../core/themes/app_text_style.dart';
+import '../../../../../../../../shared/presentation/widgets/app_rating_stars.dart';
 import '../../../../../../../../shared/presentation/widgets/app_text.dart';
 
 class RateGivenWidget extends StatelessWidget {
@@ -24,9 +25,9 @@ class RateGivenWidget extends StatelessWidget {
         ),
         const Gap(AppSpace.s4),
 
-        AppText(
+        AppRatingStars(
           key: const Key(TestKeys.rateDetailsStars),
-          text: List.filled(rate.rate ?? 0, '★').join(' '),
+          rate: rate.rate,
           style: AppTextStyles.regular28RateStarsColor,
         ),
       ],

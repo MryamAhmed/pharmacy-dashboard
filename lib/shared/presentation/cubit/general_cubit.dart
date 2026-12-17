@@ -48,10 +48,18 @@ class GeneralCubit extends Cubit<GeneralState> with ChangeNotifier {
   }
 
   /// Clears the session: removes the token from Dio, state, and secure storage.
+  /// Stores the signed-in user's display name; persisted only when the user
+  /// chose "remember me", like the token.
+  Future<void> setUserName(String? name, {required bool rememberMe}) async {
+    emit(state.copyWith(userName: name));
+    await _secureStorageService.setUserName(rememberMe ? name : null);
+  }
+
   Future<void> logout() async {
     _dioClientService.clearAuthToken();
-    emit(state.copyWith(token: null));
+    emit(state.copyWith(token: null, userName: null));
     await _secureStorageService.deleteJWTAccessToken();
+    await _secureStorageService.deleteUserName();
   }
 
   /// Updates the active locale, optionally persisting the choice.
@@ -76,7 +84,8 @@ class GeneralCubit extends Cubit<GeneralState> with ChangeNotifier {
     if (token == null || token.isEmpty) return false;
 
     _dioClientService.setAuthToken(token);
-    emit(state.copyWith(token: token));
+    final name = await _secureStorageService.getUserName();
+    emit(state.copyWith(token: token, userName: name));
 
     return true;
   }

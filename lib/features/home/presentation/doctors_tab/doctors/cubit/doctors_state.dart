@@ -17,6 +17,10 @@ abstract class DoctorsState with _$DoctorsState {
 
     /// True while a pull-to-refresh refetch runs — the content shimmers.
     @Default(false) bool isRefreshing,
+
+    /// Set when a pull-to-refresh fails while old data is on screen — shown
+    /// once as a SnackBar.
+    AppError? refreshError,
     @Default([]) List<DoctorEntity> doctors,
 
     /// Current search-box text; filters [visibleDoctors] by name.

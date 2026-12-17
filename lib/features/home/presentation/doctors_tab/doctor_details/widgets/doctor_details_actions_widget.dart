@@ -8,6 +8,7 @@ import '../../../../../../core/extensions/build_context_localizations.dart';
 import '../../../../../../core/themes/app_colors.dart';
 import '../../../../../../core/themes/app_text_style.dart';
 import '../../../../../../shared/presentation/widgets/app_button_widget.dart';
+import '../../../../../../shared/presentation/widgets/app_confirm_dialog.dart';
 import '../cubit/doctor_details_cubit.dart';
 import '../cubit/doctor_details_state.dart';
 
@@ -38,7 +39,18 @@ class DoctorDetailsActionsWidget extends StatelessWidget {
           radius: 8.r,
           text: context.l10n.doctorDeleteButton,
           isLoading: state.isBlocking,
-          onPressed: context.read<DoctorDetailsCubit>().block,
+          // Blocking can't be undone from the app — ask first.
+          onPressed: () async {
+            final cubit = context.read<DoctorDetailsCubit>();
+            final l10n = context.l10n;
+            final confirmed = await AppConfirmDialog.show(
+              context,
+              title: l10n.confirmDoctorBlockTitle,
+              message: l10n.confirmDoctorBlockMessage,
+              confirmText: l10n.doctorDeleteButton,
+            );
+            if (confirmed) cubit.block();
+          },
           backgroundColor: AppColors.rateRejectBackgroundColor,
           style: AppTextStyles.bold12RateRejectTextColor,
         ),
