@@ -8,7 +8,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 // Project imports:
-import 'helpers/mocks/mock_cubits.dart';
 import 'package:pharmacy_app/features/splash/presentation/cubit/splash_cubit.dart';
 import 'package:pharmacy_app/features/splash/presentation/screens/splash_screen.dart';
 

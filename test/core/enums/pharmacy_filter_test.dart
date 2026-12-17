@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pharmacy_app/core/enums/pharmacy_filter.dart';
+import 'package:pharmacy_app/core/enums/pharmacy_status.dart';
 
 /// Which API `verificationStatus` words each Pharmacy Management filter chip
 /// shows.
@@ -43,6 +44,31 @@ void main() {
         expect(filter.matches(null), isFalse);
         expect(filter.matches('something'), isFalse);
       }
+    });
+  });
+
+  group('PharmacyFilter.statuses', () {
+    test('all has no statuses (it matches everything)', () {
+      expect(PharmacyFilter.all.statuses, isEmpty);
+    });
+
+    test('each chip groups the expected API words', () {
+      expect(PharmacyFilter.pending.statuses, [PharmacyStatus.pending]);
+      expect(PharmacyFilter.approved.statuses, [
+        PharmacyStatus.verified,
+        PharmacyStatus.approved,
+      ]);
+      expect(PharmacyFilter.rejected.statuses, [
+        PharmacyStatus.rejected,
+        PharmacyStatus.unverified,
+        PharmacyStatus.blocked,
+        PharmacyStatus.suspended,
+      ]);
+    });
+
+    test('no status is claimed by two chips', () {
+      final all = PharmacyFilter.values.expand((f) => f.statuses).toList();
+      expect(all.length, all.toSet().length);
     });
   });
 }
