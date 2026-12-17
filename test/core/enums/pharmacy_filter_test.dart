@@ -24,6 +24,12 @@ void main() {
       expect(PharmacyFilter.rejected.matches('Pending'), isFalse);
     });
 
+    test('ignores spaces, underscores, hyphens and case', () {
+      expect(PharmacyFilter.pending.matches(' Pending '), isTrue);
+      expect(PharmacyFilter.rejected.matches('un_verified'), isTrue);
+      expect(PharmacyFilter.rejected.matches('UN-VERIFIED'), isTrue);
+    });
+
     test('all matches every status, including null and unknown', () {
       for (final s in [null, 'Pending', 'Verified', 'Blocked', 'something']) {
         expect(PharmacyFilter.all.matches(s), isTrue, reason: '$s');

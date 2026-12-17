@@ -24,5 +24,12 @@ abstract class HomeTabState with _$HomeTabState {
     /// Recent Activity rows; empty when the API has none ("No activities
     /// found") or the request failed.
     @Default([]) List<RecentActivityEntity> recentActivities,
+
+    /// True until the Recent Activity request finishes, so the section shows
+    /// a skeleton instead of flashing "No recent activity".
+    @Default(true) bool isActivitiesLoading,
+
+    /// True while a pull-to-refresh refetch runs — the content shimmers.
+    @Default(false) bool isRefreshing,
   }) = _HomeTabState;
 }

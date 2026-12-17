@@ -36,3 +36,46 @@ class AppConstants {
   /// Verify before it closes, so the admin sees that it worked.
   static const Duration pharmacyVerifyDoneDelay = Duration(milliseconds: 800);
 }
+
+/// Dummy values the loading skeletons fill the real widgets with. Only their
+/// length/shape matters (they become grey shimmer bones) and they are never
+/// shown as real text, so they are plain constants, not `l10n` copy.
+class SkeletonConstants {
+  SkeletonConstants._();
+
+  // ---------- Item counts ----------
+  static const int pharmacyCount = 6;
+  static const int rateCount = 5;
+  static const int doctorCount = 7;
+
+  // ---------- Shared ----------
+  /// Prefix for fake entity ids (`skeleton_0`, `skeleton_1`, ...).
+  static const String idPrefix = 'skeleton_';
+  static const String reviewerId = 'skeleton_reviewer';
+  static const String revieweeId = 'skeleton_reviewee';
+
+  /// Number shown in every Home counter card (two digits so the bone has a
+  /// realistic width).
+  static const int counter = 88;
+
+  // ---------- Text ----------
+  static const String pharmacyName = 'Pharmacy name';
+  static const String pharmacyAddress = 'Pharmacy address';
+  static const String ownerName = 'Owner name';
+  static const String doctorName = 'Doctor name';
+  static const String reviewComment = 'Review comment goes here';
+  static const String reviewerName = 'Reviewer name';
+  static const String reviewerPosition = 'Position';
+  static const String revieweeName = 'Reviewee name';
+
+  // ---------- API words ----------
+  /// Pharmacy `verificationStatus` used for the dummy cards.
+  static const String pharmacyStatus = 'pending';
+
+  /// Recent-activity types, so the three dummy rows use both icons.
+  static const List<String> activityTypes = [
+    'JobPosted',
+    'Registered',
+    'JobClosed',
+  ];
+}

@@ -11,7 +11,7 @@ import '../../../../domain/usecases/pharmacy_use_case.dart';
 import '../../../../domain/usecases/verify_pharmacy_usecase.dart';
 import 'pharmacy_states.dart';
 
-/// Drives the Pharmacy Management tab: loads the pharmacy list, filters it,
+/// Drives the Pharmacy Management tab: loads the pharmacy list on first open ([load]), filters it,
 /// verifies a pharmacy from its card, and opens the details screen.
 @injectable
 class PharmacyCubit extends Cubit<PharmacyState> {
@@ -19,25 +19,63 @@ class PharmacyCubit extends Cubit<PharmacyState> {
     this._getPharmaciesUseCase,
     this._verifyPharmacyUseCase,
     this._goRouter,
-  ) : super(const PharmacyState()) {
-    _load();
-  }
+  ) : super(const PharmacyState());
 
   final PharmacyUseCase _getPharmaciesUseCase;
   final VerifyPharmacyUseCase _verifyPharmacyUseCase;
   final GoRouter _goRouter;
 
+  /// Set once [load] has run, so revisiting the tab never refetches.
+  bool _started = false;
+
+  /// Loads this tab's data the first time its tab is opened. The shell calls
+  /// it on first visit, so no API runs until the user actually needs it.
+  Future<void> load() async {
+    if (_started) return;
+    _started = true;
+    await _load();
+  }
+
+  /// Pull-to-refresh: refetches without resetting `isLoading`, so the current
+  /// content stays on screen (no skeleton flash) until the new data arrives.
+  Future<void> refresh() async {
+    // Shimmer the current content while the request runs.
+    emit(state.copyWith(isRefreshing: true));
+    await _load();
+    if (isClosed) return;
+    emit(state.copyWith(isRefreshing: false));
+  }
+
   /// Fetches the list. Also used to refresh after verify/unverify — it does
   /// not set `isLoading`, so a refresh updates the list without a spinner.
-  Future<void> _load() async {
+  ///
+  /// [keepVerified] is true only for the refetch right after a Verify tap, so
+  /// the card keeps its done mark. Every other load (first open, pull to
+  /// refresh, returning from details) clears the locally-marked ids, so the
+  /// server's status is the only truth — otherwise a pharmacy the server still
+  /// reports as Pending kept its done mark until the app restarted.
+  Future<void> _load({bool keepVerified = false}) async {
     try {
       final result = await _getPharmaciesUseCase.call();
       if (isClosed) return;
       result.fold(
         (error) => emit(state.copyWith(isLoading: false, error: error)),
-        (pharmacies) => emit(
-          state.copyWith(isLoading: false, pharmacies: pharmacies, error: null),
-        ),
+        (pharmacies) {
+          // TEMP DEBUG: the exact status words the API sends, to verify the
+          // filter chips group them correctly.
+          debugPrint(
+            '[PharmacyDebug] statuses: '
+            '${pharmacies.map((p) => p.status).toSet()}',
+          );
+          emit(
+            state.copyWith(
+              isLoading: false,
+              pharmacies: pharmacies,
+              verifiedIds: keepVerified ? state.verifiedIds : const <String>{},
+              error: null,
+            ),
+          );
+        },
       );
     } catch (e) {
       if (isClosed) return;
@@ -54,6 +92,9 @@ class PharmacyCubit extends Cubit<PharmacyState> {
   /// Pharmacies" quick action to open the list on Pending.
   void selectFilter(PharmacyFilter filter) =>
       emit(state.copyWith(selectedFilter: filter));
+
+  /// Search box changed — filters the loaded list by name.
+  void search(String query) => emit(state.copyWith(query: query));
 
   /// Verify button on a pharmacy card.
   Future<void> verifyPharmacy(PharmacyEntity pharmacy) async {
@@ -88,7 +129,7 @@ class PharmacyCubit extends Cubit<PharmacyState> {
             verifiedIds: {...state.verifiedIds, id},
           ),
         );
-        await _load();
+        await _load(keepVerified: true);
       },
     );
   }

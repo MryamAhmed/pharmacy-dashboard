@@ -1,3 +1,9 @@
+// Dart imports:
+import 'dart:convert';
+
+// Flutter imports:
+import 'package:flutter/foundation.dart';
+
 // Package imports:
 import 'package:dio/dio.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
@@ -25,11 +31,28 @@ class DioClientService {
         PrettyDioLogger(
           requestBody: true,
           // The pharmacies response embeds full-size base64 logos (MBs of
-          // text) that flood the terminal and hide every later log. Skip
-          // printing that one response body; the request line still logs.
+          // text) that flood the terminal and hide every later log. This
+          // logger skips that one response; the interceptor below prints it
+          // instead, with long strings shortened.
           filter: (options, args) =>
               !(args.isResponse &&
                   options.path.endsWith(AppEndPoints.pharmacies)),
+        ),
+      // Prints the pharmacies response with long strings (base64 images)
+      // shortened — see the filter on the logger above.
+      if (Flavor.enableNetworkLogger)
+        InterceptorsWrapper(
+          onResponse: (response, handler) {
+            if (response.requestOptions.path.endsWith(
+              AppEndPoints.pharmacies,
+            )) {
+              debugPrint(
+                '╔╣ Response ║ GET ║ Status: ${response.statusCode}\n'
+                '${const JsonEncoder.withIndent('  ').convert(_shortenStrings(response.data))}',
+              );
+            }
+            return handler.next(response);
+          },
         ),
       InterceptorsWrapper(
         onRequest: (options, handler) {
@@ -52,6 +75,18 @@ class DioClientService {
         },
       ),
     ]);
+  }
+
+  /// Copy of [value] (decoded JSON) where every string longer than 80
+  /// characters becomes `<N chars>`, so logs stay readable. Only used for
+  /// logging — the real response is never modified.
+  static Object? _shortenStrings(Object? value) {
+    if (value is Map) {
+      return value.map((k, v) => MapEntry(k.toString(), _shortenStrings(v)));
+    }
+    if (value is List) return value.map(_shortenStrings).toList();
+    if (value is String && value.length > 80) return '<${value.length} chars>';
+    return value;
   }
 
   late final Dio _dio;
@@ -79,70 +114,65 @@ class DioClientService {
     Map<String, dynamic>? queryParameters,
     Map<String, dynamic>? data,
     Options? options,
-  }) =>
-      _dio.get(
-        url,
-        data: data,
-        queryParameters: queryParameters,
-        options: options,
-        cancelToken: _cancelToken,
-      );
+  }) => _dio.get(
+    url,
+    data: data,
+    queryParameters: queryParameters,
+    options: options,
+    cancelToken: _cancelToken,
+  );
 
   Future<Response<dynamic>> post({
     required String url,
     Map<String, dynamic>? data,
     Map<String, dynamic>? queryParameters,
     Options? options,
-  }) =>
-      _dio.post(
-        url,
-        data: data,
-        queryParameters: queryParameters,
-        options: options,
-        cancelToken: _cancelToken,
-      );
+  }) => _dio.post(
+    url,
+    data: data,
+    queryParameters: queryParameters,
+    options: options,
+    cancelToken: _cancelToken,
+  );
 
   Future<Response<dynamic>> put({
     required String url,
     Map<String, dynamic>? data,
     Map<String, dynamic>? queryParameters,
     Options? options,
-  }) =>
-      _dio.put(
-        url,
-        data: data,
-        queryParameters: queryParameters,
-        options: options,
-        cancelToken: _cancelToken,
-      );
+  }) => _dio.put(
+    url,
+    data: data,
+    queryParameters: queryParameters,
+    options: options,
+    cancelToken: _cancelToken,
+  );
 
   Future<Response<dynamic>> patch({
     required String url,
     Map<String, dynamic>? data,
     Map<String, dynamic>? queryParameters,
     Options? options,
-  }) =>
-      _dio.patch(
-        url,
-        data: data,
-        queryParameters: queryParameters,
-        options: options,
-        cancelToken: _cancelToken,
-      );
+  }) => _dio.patch(
+    url,
+    data: data,
+    queryParameters: queryParameters,
+    options: options,
+    cancelToken: _cancelToken,
+  );
 
   Future<Response<dynamic>> delete({
     required String url,
     Map<String, dynamic>? data,
     Map<String, dynamic>? queryParameters,
     Options? options,
-  }) =>
-      _dio.delete(
-        url,
-        data: data,
-        queryParameters: queryParameters,
-        options: options,
-        cancelToken: _cancelToken,
-      );
+  }) => _dio.delete(
+    url,
+    data: data,
+    queryParameters: queryParameters,
+    options: options,
+    cancelToken: _cancelToken,
+  );
 
   void cancelAllRequests({Object? reason}) {
     _cancelToken.cancel(reason);

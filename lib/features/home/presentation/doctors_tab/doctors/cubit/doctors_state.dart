@@ -14,6 +14,9 @@ abstract class DoctorsState with _$DoctorsState {
 
   const factory DoctorsState({
     @Default(true) bool isLoading,
+
+    /// True while a pull-to-refresh refetch runs — the content shimmers.
+    @Default(false) bool isRefreshing,
     @Default([]) List<DoctorEntity> doctors,
 
     /// Current search-box text; filters [visibleDoctors] by name.

@@ -16,6 +16,9 @@ abstract class RateState with _$RateState {
 
   const factory RateState({
     @Default(true) bool isLoading,
+
+    /// True while a pull-to-refresh refetch runs — the content shimmers.
+    @Default(false) bool isRefreshing,
     @Default([]) List<RateEntity> rates,
 
     /// Which star-rating bucket the tab row currently highlights.

@@ -58,6 +58,7 @@ dependencies:
 
   # In-app PDF preview (pharmacy documents)
   pdfx: ^2.11.0
+  skeletonizer: ^3.0.0
 
 dev_dependencies:
   bloc_test: ^10.0.0

@@ -13,13 +13,15 @@ import '../../../../../core/constants/app_constants.dart';
 import '../../../../../core/constants/test_keys.dart';
 import '../../../../../core/enums/home_shell_tab.dart';
 import '../../../../../core/extensions/build_context_localizations.dart';
-import '../../../../../shared/presentation/widgets/app_loading_widget.dart';
 import '../../../../../shared/presentation/widgets/app_scaffold.dart';
+import '../../../../../shared/presentation/widgets/app_skeleton.dart';
 import '../../../domain/entities/home_summary_entity.dart';
 import '../cubit/home_tab_cubit.dart';
 import '../cubit/home_tab_state.dart';
 import '../widgets/home_dashboard_items_widget.dart';
 import '../widgets/quick_actions_widget.dart';
+import '../widgets/home_tab_skeleton_widget.dart';
+import '../widgets/recent_activity_skeleton_widget.dart';
 import '../widgets/recent_activity_widget.dart';
 
 /// "Home" bottom-nav tab.
@@ -47,24 +49,40 @@ class HomeTabScreen extends StatelessWidget {
       showBackButton: false,
       mobileBody: BlocBuilder<HomeTabCubit, HomeTabState>(
         builder: (context, state) {
-          if (state.isLoading) return const AppLoadingWidget();
+          if (state.isLoading) return const HomeTabSkeletonWidget();
           // Scrollable: 7 counter cards + quick actions + recent activity
           // no longer fit on short screens.
-          return SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: AppPaddings.p24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                HomeDashboardItemsWidget(
-                  homeSummaryEntity:
-                      state.homeSummaryEntity ?? const HomeSummaryEntity(),
+          return RefreshIndicator(
+            onRefresh: context.read<HomeTabCubit>().refresh,
+            // Shimmer the content while a pull-to-refresh is in flight.
+            child: AppSkeleton(
+              enabled: state.isRefreshing,
+              child: SingleChildScrollView(
+                // Always scrollable so pull-to-refresh works on short content.
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppPaddings.p24,
                 ),
-                const Gap(AppSpace.s24),
-                QuickActionsWidget(onOpenTab: onOpenTab),
-                const Gap(AppSpace.s24),
-                RecentActivityWidget(activities: state.recentActivities),
-                const Gap(AppSpace.s24),
-              ],
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    HomeDashboardItemsWidget(
+                      homeSummaryEntity:
+                          state.homeSummaryEntity ?? const HomeSummaryEntity(),
+                    ),
+                    const Gap(AppSpace.s24),
+                    QuickActionsWidget(onOpenTab: onOpenTab),
+                    const Gap(AppSpace.s24),
+                    // Counters can arrive before the activity list — keep a
+                    // skeleton there instead of flashing "No recent activity".
+                    if (state.isActivitiesLoading)
+                      const RecentActivitySkeletonWidget()
+                    else
+                      RecentActivityWidget(activities: state.recentActivities),
+                    const Gap(AppSpace.s24),
+                  ],
+                ),
+              ),
             ),
           );
         },

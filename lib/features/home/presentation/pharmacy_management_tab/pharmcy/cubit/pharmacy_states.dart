@@ -16,8 +16,14 @@ abstract class PharmacyState with _$PharmacyState {
 
   const factory PharmacyState({
     @Default(true) bool isLoading,
+
+    /// True while a pull-to-refresh refetch runs — the content shimmers.
+    @Default(false) bool isRefreshing,
     @Default([]) List<PharmacyEntity> pharmacies,
     @Default(PharmacyFilter.all) PharmacyFilter selectedFilter,
+
+    /// Current search-box text; narrows the list by pharmacy or owner name.
+    @Default('') String query,
 
     /// Error from loading the list.
     AppError? error,
@@ -36,9 +42,18 @@ abstract class PharmacyState with _$PharmacyState {
     @Default(<String>{}) Set<String> verifiedIds,
   }) = _PharmacyState;
 
-  /// Pharmacies under the selected chip.
-  List<PharmacyEntity> get filteredPharmacy =>
-      pharmacies.where((p) => selectedFilter.matches(p.status)).toList();
+  /// Pharmacies under the selected chip whose pharmacy or owner name contains
+  /// [query] (case-insensitive). The API has no search parameter, so both
+  /// filters run on the loaded list.
+  List<PharmacyEntity> get filteredPharmacy {
+    final q = query.trim().toLowerCase();
+    return pharmacies.where((p) {
+      if (!selectedFilter.matches(p.status)) return false;
+      if (q.isEmpty) return true;
+      return (p.pharmacyName ?? '').toLowerCase().contains(q) ||
+          (p.ownerName ?? '').toLowerCase().contains(q);
+    }).toList();
+  }
 
   /// True when [pharmacy]'s Verify button should show the done mark.
   bool isDone(PharmacyEntity pharmacy) =>

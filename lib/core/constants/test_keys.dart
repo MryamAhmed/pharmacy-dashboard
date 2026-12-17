@@ -88,6 +88,7 @@ class TestKeys {
   static const String doctorsPage = 'doctorsPage';
   static const String doctorsCount = 'doctorsCount';
   static const String doctorsSearchField = 'doctorsSearchField';
+  static const String pharmacySearchField = 'pharmacySearchField';
   static const String doctorsEmptyState = 'doctorsEmptyState';
   static const String doctorCardItem = 'doctorCardItem';
   static const String doctorCardName = 'doctorCardName';

@@ -70,4 +70,11 @@ class AppColors {
   static const Color ratePendingBackgroundColor = Color(0xFFFFF3E0);
   static const Color rateRejectBackgroundColor = Color(0xFFFEEBEB);
   static const Color rateRejectTextColor = Color(0xFFE74C3C);
+
+  // ---------- Skeleton loading ----------
+  /// Resting color of the loading shimmer.
+  static const Color skeletonBase = Color(0xFFE6E8EB);
+
+  /// Moving highlight of the loading shimmer.
+  static const Color skeletonHighlight = Color(0xFFF6F7F8);
 }
