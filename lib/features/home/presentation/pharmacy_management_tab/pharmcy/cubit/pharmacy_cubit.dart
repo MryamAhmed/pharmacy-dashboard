@@ -50,6 +50,8 @@ class PharmacyCubit extends Cubit<PharmacyState> {
     }
   }
 
+  /// Selects a filter chip. Also called by the home tab's "Verify
+  /// Pharmacies" quick action to open the list on Pending.
   void selectFilter(PharmacyFilter filter) =>
       emit(state.copyWith(selectedFilter: filter));
 
@@ -77,11 +79,16 @@ class PharmacyCubit extends Cubit<PharmacyState> {
         );
         emit(state.copyWith(verifyingId: null, actionError: error));
       },
-      // Refetch so the card shows the status the server now holds, then
-      // clear the loader.
+      // Mark the id as done so the button switches to the done mark, then
+      // refetch so the card holds the status the server now has.
       (_) async {
+        emit(
+          state.copyWith(
+            verifyingId: null,
+            verifiedIds: {...state.verifiedIds, id},
+          ),
+        );
         await _load();
-        if (!isClosed) emit(state.copyWith(verifyingId: null));
       },
     );
   }

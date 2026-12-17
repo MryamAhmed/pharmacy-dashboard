@@ -24,8 +24,17 @@ abstract class PharmacyDetailsState with _$PharmacyDetailsState {
 
     /// Set when Verify/Reject fails — shown in a SnackBar.
     AppError? error,
+
+    /// True once Verify succeeded on this screen. The Verify button shows
+    /// the done mark until the screen closes.
+    @Default(false) bool isVerifyDone,
   }) = _PharmacyDetailsState;
 
-  /// Either action running → both buttons are disabled.
-  bool get isBusy => isVerifying || isRejecting;
+  /// Either action running, or Verify done and the screen about to close →
+  /// both buttons are disabled.
+  bool get isBusy => isVerifying || isRejecting || isVerifyDone;
+
+  /// Verify shows the done mark: the server already says verified, or the
+  /// Verify tap on this screen just succeeded.
+  bool get showVerifiedMark => pharmacy.isVerified || isVerifyDone;
 }

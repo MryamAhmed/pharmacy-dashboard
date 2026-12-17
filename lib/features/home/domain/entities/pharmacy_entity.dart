@@ -43,10 +43,13 @@ class PharmacyEntity {
   String? ownerGender;
   String? ownerNationalId;
 
-  /// True when [status] is "verified" (case-insensitive — the API sends
-  /// "Pending", so presumably "Verified").
-  bool get isVerified =>
-      status?.toLowerCase() == PharmacyStatus.verified.name;
+  /// True when [status] is "Verified" or "Approved" (case-insensitive). The
+  /// exact word the server uses after a verify isn't confirmed, so both are
+  /// accepted, the same as the Approved filter chip.
+  bool get isVerified => PharmacyStatus.isAnyOf(status, const [
+    PharmacyStatus.verified,
+    PharmacyStatus.approved,
+  ]);
 
   /// The tax card file (`taxCard`), or null when the API sent nothing
   /// usable. Seen so far: a base64 `data:image/png;...` URI, but also junk

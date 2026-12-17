@@ -11,6 +11,7 @@ import '../../../../../../core/themes/app_text_style.dart';
 import '../../../../../../shared/presentation/widgets/app_button_widget.dart';
 import '../cubit/pharmacy_datails_cubit.dart';
 import '../cubit/pharmacy_details_states.dart';
+import 'pharmacy_details_verified_mark_widget.dart';
 
 /// Bottom bar of the pharmacy details screen: Verify (`Dashboard/verify`)
 /// and Reject (`Dashboard/unverify`).
@@ -36,36 +37,39 @@ class PharmacyDetailsActionsWidget extends StatelessWidget {
         buildWhen: (previous, current) =>
             previous.isVerifying != current.isVerifying ||
             previous.isRejecting != current.isRejecting ||
+            previous.isVerifyDone != current.isVerifyDone ||
             previous.pharmacy != current.pharmacy,
         builder: (context, state) {
           final cubit = context.read<PharmacyDetailsCubit>();
-          final isVerified = state.pharmacy.isVerified;
           return Row(
             children: [
               Expanded(
-                child: AppButtonWidget(
-                  key: const Key(TestKeys.pharmacyDetailsVerifyButton),
-                  height: 50.h,
-                  radius: 8.r,
-                  // Already verified → disabled "Verified" label.
-                  text: isVerified
-                      ? context.l10n.pharmacyVerifiedLabel
-                      : context.l10n.pharmacyVerifyButton,
-                  isEnabled: !isVerified && !state.isRejecting,
-                  isLoading: state.isVerifying,
-                  onPressed: cubit.verify,
-                  backgroundColor: AppColors.dashboardItem2Color,
-                  style: AppTextStyles.bold12White,
-                ),
+                // Verified (already, or just now) → done mark in place of
+                // the Verify button.
+                child: state.showVerifiedMark
+                    ? const PharmacyDetailsVerifiedMarkWidget()
+                    : AppButtonWidget(
+                        key: const Key(TestKeys.pharmacyDetailsVerifyButton),
+                        height: PharmacyDetailsDimens.actionButtonHeight.h,
+                        radius: PharmacyDetailsDimens.actionButtonRadius.r,
+                        text: context.l10n.pharmacyVerifyButton,
+                        isEnabled: !state.isRejecting,
+                        isLoading: state.isVerifying,
+                        onPressed: cubit.verify,
+                        backgroundColor: AppColors.dashboardItem2Color,
+                        style: AppTextStyles.bold12White,
+                      ),
               ),
               const Gap(AppSpace.s12),
               Expanded(
                 child: AppButtonWidget(
                   key: const Key(TestKeys.pharmacyDetailsRejectButton),
-                  height: 50.h,
-                  radius: 8.r,
+                  height: PharmacyDetailsDimens.actionButtonHeight.h,
+                  radius: PharmacyDetailsDimens.actionButtonRadius.r,
                   text: context.l10n.pharmacyRejectButton,
-                  isEnabled: !state.isVerifying,
+                  // Off while Verify runs and while the done mark shows
+                  // before the screen closes.
+                  isEnabled: !state.isVerifying && !state.isVerifyDone,
                   isLoading: state.isRejecting,
                   onPressed: cubit.reject,
                   backgroundColor: AppColors.rateRejectBackgroundColor,

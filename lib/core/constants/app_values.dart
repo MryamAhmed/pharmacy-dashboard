@@ -133,6 +133,28 @@ class HomeShellDimens {
   static const double navIconSize = 24;
 }
 
+/// Dimensions for a card on the Pharmacy Management tab
+/// ([PharmacyCardWidget]).
+class PharmacyCardDimens {
+  PharmacyCardDimens._();
+
+  /// Size of the done mark that replaces the Verify button once the
+  /// pharmacy is verified.
+  static const double doneIconSize = 24;
+}
+
+/// Dimensions for the pharmacy details screen's bottom bar
+/// ([PharmacyDetailsActionsWidget]).
+class PharmacyDetailsDimens {
+  PharmacyDetailsDimens._();
+
+  /// Height of the Verify / Reject buttons and of the done mark.
+  static const double actionButtonHeight = 50;
+
+  /// Corner radius of the Verify / Reject buttons and of the done mark.
+  static const double actionButtonRadius = 8;
+}
+
 /// Dimensions for the splash screen.
 class SplashDimens {
   SplashDimens._();

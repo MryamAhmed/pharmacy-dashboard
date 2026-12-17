@@ -30,8 +30,13 @@ class _HomeShellScreenState extends State<HomeShellScreen> {
   int _currentIndex = 0;
 
   // Built once — each tab keeps its own state across tab switches.
+  // Order must match HomeShellTab, whose `index` is used by the quick
+  // actions to switch tabs.
   late final List<Widget> _tabs = [
-    const HomeTabScreen(key: Key(TestKeys.homeTabPage)),
+    HomeTabScreen(
+      key: const Key(TestKeys.homeTabPage),
+      onOpenTab: (tab) => _onTabTapped(tab.index),
+    ),
     const PharmacyManagementScreen(key: Key(TestKeys.pharmacyManagementPage)),
     const RateScreen(key: Key(TestKeys.ratePage)),
     // Users (profile) tab is 4th — keep in sync with HomeBottomNavBar's
